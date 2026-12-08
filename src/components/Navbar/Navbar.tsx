@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import type { MouseEvent } from 'react'
-import gsap from 'gsap'
 import './Navbar.css'
 
 interface NavItem {
@@ -11,14 +10,15 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'works', label: 'Works', href: '#works', index: '01' },
-  { id: 'studio', label: 'Studio', href: '#studio', index: '02' },
-  { id: 'archive', label: 'Archive', href: '#archive', index: '03' },
-  { id: 'contact', label: 'Contact', href: '#contact', index: '04' },
+  { id: 'home', label: 'Home', href: '#home', index: '01' },
+  { id: 'works', label: 'Works', href: '#works', index: '02' },
+  { id: 'studio', label: 'Studio', href: '#studio', index: '03' },
+  { id: 'archive', label: 'Archive', href: '#archive', index: '04' },
+  { id: 'contact', label: 'Contact', href: '#contact', index: '05' },
 ]
 
 export default function Navbar() {
-  const [activeId, setActiveId] = useState('works')
+  const [activeId, setActiveId] = useState('home')
   const [isDark, setIsDark] = useState(() => {
     if (typeof window !== 'undefined') {
       return (
@@ -28,169 +28,87 @@ export default function Navbar() {
     }
     return true
   })
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const navListRef = useRef<HTMLUListElement | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   // Sync theme changes with DOM attribute
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
   }, [isDark])
 
+  // Close menu on Escape
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menuOpen])
+
   const toggleTheme = () => {
     setIsDark((prev) => !prev)
   }
 
-  // --- Creative GSAP micro-interactions for nav links ---
-  const handleLinkMouseEnter = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (window.matchMedia('(hover: none)').matches) return
-
-    const link = e.currentTarget
-    const rect = link.getBoundingClientRect()
-    // Direction awareness: did cursor enter from left or right?
-    const isFromLeft = e.clientX - rect.left < rect.width / 2
-
-    const line = link.querySelector<HTMLElement>('.nav-link-line')
-
-    // 1. Directional hairline drawing
-    if (line) {
-      gsap.killTweensOf(line)
-      gsap.set(line, { transformOrigin: isFromLeft ? 'left center' : 'right center' })
-      gsap.to(line, {
-        scaleX: 1,
-        duration: 0.32,
-        ease: 'power2.out',
-      })
-    }
-
-    // 2. Sibling focus attenuation
-    if (navListRef.current) {
-      const siblings = Array.from(
-        navListRef.current.querySelectorAll<HTMLElement>('.nav-link')
-      ).filter((item) => item !== link)
-      gsap.killTweensOf(siblings)
-      gsap.to(siblings, {
-        opacity: 0.35,
-        duration: 0.28,
-        ease: 'power2.out',
-      })
-      gsap.to(link, {
-        opacity: 1,
-        duration: 0.2,
-        ease: 'power2.out',
-      })
-    }
-  }
-
-  const handleLinkMouseLeave = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (window.matchMedia('(hover: none)').matches) return
-
-    const link = e.currentTarget
-    const rect = link.getBoundingClientRect()
-    // Direction awareness: exit towards left or right
-    const isToRight = e.clientX - rect.left >= rect.width / 2
-
-    const line = link.querySelector<HTMLElement>('.nav-link-line')
-
-    // Directional hairline collapse forward
-    if (line) {
-      gsap.killTweensOf(line)
-      gsap.set(line, { transformOrigin: isToRight ? 'right center' : 'left center' })
-      gsap.to(line, {
-        scaleX: 0,
-        duration: 0.26,
-        ease: 'power2.inOut',
-      })
-    }
-  }
-
-  const handleNavListMouseLeave = () => {
-    if (window.matchMedia('(hover: none)').matches) return
-    if (!navListRef.current) return
-
-    const links = navListRef.current.querySelectorAll<HTMLElement>('.nav-link')
-    gsap.killTweensOf(links)
-    gsap.to(links, {
-      opacity: 1,
-      duration: 0.35,
-      ease: 'power2.out',
-    })
+  const toggleMenu = () => {
+    setMenuOpen((prev) => !prev)
   }
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault()
     setActiveId(id)
-    setMobileMenuOpen(false)
+    setMenuOpen(false)
 
-    // Tactile micro-spring on selection
-    gsap.fromTo(
-      e.currentTarget,
-      { scale: 0.94 },
-      { scale: 1, duration: 0.35, ease: 'back.out(2)' }
-    )
+    const target = document.getElementById(id)
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
   }
 
   return (
-    <header className="navbar-header" role="banner">
-      <div className="navbar-inner">
-        {/* Leftmost side: metastab SVG signature logo */}
-        <a
-          href="#"
-          className="navbar-logo-link"
-          aria-label="Metastab Home"
-        >
-          <img
-            src="/metastab.svg"
-            alt="metastab"
-            className="navbar-logo-img logo-light"
-          />
-          <img
-            src="/metastab_v2.svg"
-            alt="metastab"
-            className="navbar-logo-img logo-dark"
-          />
-        </a>
-
-        {/* Right side: navigation and action controls */}
-        <div className="navbar-actions">
-          <nav
-            className={`navbar-nav ${mobileMenuOpen ? 'is-open' : ''}`}
-            role="navigation"
-            aria-label="Main Navigation"
+    <>
+      <header className="navbar-header" role="banner">
+        <div className="navbar-inner">
+          {/* Leftmost side: metastab SVG signature logo */}
+          <a
+            href="#home"
+            className="navbar-logo-link"
+            aria-label="Metastab Home"
+            onClick={(e) => handleLinkClick(e, 'home')}
           >
-            <ul
-              ref={navListRef}
-              className="navbar-list"
-              onMouseLeave={handleNavListMouseLeave}
-            >
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeId === item.id
-                return (
-                  <li key={item.id} className="navbar-item">
-                    <a
-                      href={item.href}
-                      data-nav-id={item.id}
-                      data-active={isActive}
-                      className={`nav-link ${isActive ? 'is-active' : ''}`}
-                      onMouseEnter={handleLinkMouseEnter}
-                      onMouseLeave={handleLinkMouseLeave}
-                      onClick={(e) => handleLinkClick(e, item.id)}
-                    >
-                      <span className="nav-link-index" aria-hidden="true">
-                        {item.index}
-                      </span>
-                      <span className="nav-link-label-wrap">
-                        <span className="nav-link-label">{item.label}</span>
-                        <span className="nav-link-line" aria-hidden="true" />
-                      </span>
-                    </a>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
+            <img
+              src="/metastab.svg"
+              alt="metastab"
+              className="navbar-logo-img logo-light"
+            />
+            <img
+              src="/metastab_v2.svg"
+              alt="metastab"
+              className="navbar-logo-img logo-dark"
+            />
+          </a>
 
-          {/* Controls: theme toggle and mobile menu toggle */}
+          {/* Rightmost side: animated = / x hamburger trigger + theme toggle */}
           <div className="navbar-controls">
+            <button
+              type="button"
+              className={`nav-menu-toggle ${menuOpen ? 'is-open' : ''}`}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              aria-controls="nav-drawer"
+              onClick={toggleMenu}
+            >
+              <span />
+              <span />
+            </button>
+
             <button
               type="button"
               className="nav-theme-toggle"
@@ -209,19 +127,65 @@ export default function Navbar() {
                 </svg>
               )}
             </button>
-
-            {/* Mobile hamburger trigger */}
-            <button
-              className={`nav-mobile-toggle ${mobileMenuOpen ? 'is-open' : ''}`}
-              aria-label="Toggle navigation menu"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            >
-              <span />
-              <span />
-            </button>
           </div>
         </div>
+      </header>
+
+      {/* Left-Anchored Slide-In Navigation Drawer */}
+      <div
+        className={`nav-drawer-backdrop ${menuOpen ? 'is-open' : ''}`}
+        aria-hidden={!menuOpen}
+        onClick={() => setMenuOpen(false)}
+        role="presentation"
+      >
+        <aside
+          id="nav-drawer"
+          className={`nav-drawer ${menuOpen ? 'is-open' : ''}`}
+          aria-label="Navigation Menu"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="nav-drawer-meta">
+            <span className="nav-drawer-tag">Navigation</span>
+            <span className="nav-drawer-divider" aria-hidden="true" />
+            <span className="nav-drawer-tag">Folio</span>
+          </div>
+
+          <nav className="nav-drawer-nav" role="navigation" aria-label="Main Navigation">
+            <ul className="navbar-list">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeId === item.id
+                return (
+                  <li key={item.id} className="navbar-item">
+                    <a
+                      href={item.href}
+                      data-nav-id={item.id}
+                      data-active={isActive}
+                      className={`nav-link ${isActive ? 'is-active' : ''}`}
+                      onClick={(e) => handleLinkClick(e, item.id)}
+                    >
+                      <span className="nav-link-index" aria-hidden="true">
+                        {item.index}
+                      </span>
+                      <span className="nav-link-label">{item.label}</span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+
+          <div className="nav-drawer-footer">
+            <button
+              type="button"
+              className="nav-drawer-theme-btn"
+              onClick={toggleTheme}
+            >
+              <span>Theme: {isDark ? 'Dark' : 'Light'}</span>
+            </button>
+            <span className="nav-drawer-edition">v0.2</span>
+          </div>
+        </aside>
       </div>
-    </header>
+    </>
   )
 }

@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Page 2: About Me Section (230vh+ Runway with Sticky Right Typography)
+   Page 2: About Me Section (Tight Asymmetrical Collage with Sticky Typography)
    ========================================================================== */
 
 .about-section {
   position: relative;
-  min-height: 235vh;
+  min-height: 100vh;
   width: 100%;
   box-sizing: border-box;
   /* Extra right clearance keeps typography well clear of social rail & docked mini turntable */
@@ -16,7 +16,7 @@
 .about-inner {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  /* Stretch columns across the full 235vh+ height so sticky right column stays pinned */
+  /* Stretch columns across the collage height so sticky right column stays pinned */
   align-items: stretch;
   gap: clamp(3rem, 6vw, 6.5rem);
   width: 100%;
@@ -36,7 +36,8 @@
   position: relative;
   width: 100%;
   max-width: 540px;
-  min-height: max(1850px, 215vh);
+  height: auto;
+  aspect-ratio: 100 / 310;
 }
 
 .collage-frame {
@@ -67,35 +68,35 @@
   border-color: var(--text-muted);
 }
 
-/* 12 Asymmetrical Overlapping Frame Slots distributed smoothly across 215vh+ */
+/* 12 Asymmetrical Overlapping Frame Slots packed tightly with clear labels */
 .collage-slot-01 {
   top: 0%;
   left: 0%;
-  width: 56%;
+  width: 55%;
   aspect-ratio: 3 / 4;
   z-index: 1;
 }
 
 .collage-slot-02 {
-  top: 4%;
-  right: 2%;
+  top: 2.2%;
+  right: 1%;
   width: 54%;
   aspect-ratio: 16 / 10;
-  z-index: 2;
+  z-index: 3;
   background-color: var(--surface-card-elevated);
 }
 
 .collage-slot-03 {
-  top: 13%;
-  left: 36%;
+  top: 12%;
+  left: 45%;
   width: 48%;
   aspect-ratio: 1 / 1.05;
-  z-index: 3;
+  z-index: 2;
 }
 
 .collage-slot-04 {
-  top: 23%;
-  left: 5%;
+  top: 25.2%;
+  left: 2%;
   width: 42%;
   aspect-ratio: 4 / 5;
   z-index: 4;
@@ -103,68 +104,68 @@
 }
 
 .collage-slot-05 {
-  top: 31%;
+  top: 29%;
   right: 0%;
-  width: 56%;
+  width: 55%;
   aspect-ratio: 5 / 4;
-  z-index: 2;
+  z-index: 4;
 }
 
 .collage-slot-06 {
-  top: 41%;
-  left: 22%;
-  width: 47%;
+  top: 40.2%;
+  left: 16%;
+  width: 45%;
   aspect-ratio: 1 / 1;
   z-index: 3;
   background-color: var(--surface-card-elevated);
 }
 
 .collage-slot-07 {
-  top: 50%;
+  top: 45%;
   left: 0%;
-  width: 53%;
+  width: 50%;
   aspect-ratio: 3 / 4;
   z-index: 1;
 }
 
 .collage-slot-08 {
-  top: 57%;
-  right: 3%;
-  width: 55%;
+  top: 47.6%;
+  right: 0%;
+  width: 53%;
   aspect-ratio: 16 / 10;
-  z-index: 3;
+  z-index: 2;
   background-color: var(--surface-card-elevated);
 }
 
 .collage-slot-09 {
-  top: 66%;
-  left: 34%;
+  top: 57.6%;
+  left: 45%;
   width: 45%;
   aspect-ratio: 4 / 5;
   z-index: 2;
 }
 
 .collage-slot-10 {
-  top: 75%;
-  left: 4%;
-  width: 47%;
+  top: 69.5%;
+  left: 1%;
+  width: 44%;
   aspect-ratio: 1 / 1.05;
   z-index: 4;
   background-color: var(--surface-card-elevated);
 }
 
 .collage-slot-11 {
-  top: 83%;
+  top: 76.4%;
   right: 0%;
-  width: 54%;
+  width: 53%;
   aspect-ratio: 16 / 10;
-  z-index: 2;
+  z-index: 4;
 }
 
 .collage-slot-12 {
-  top: 89%;
+  top: 82.8%;
   left: 27%;
-  width: 41%;
+  width: 42%;
   aspect-ratio: 4 / 5;
   z-index: 3;
   background-color: var(--surface-card-elevated);
@@ -422,7 +423,7 @@
    ========================================== */
 @media (max-width: 960px) {
   .about-section {
-    min-height: 215vh;
+    min-height: auto;
     padding: clamp(4.5rem, 10vw, 6.5rem) clamp(4.5rem, 10vw, 6.5rem) clamp(7rem, 14vh, 9rem) clamp(2rem, 5vw, 3.5rem);
   }
 
@@ -453,13 +454,12 @@
 
   .collage-stage {
     max-width: 440px;
-    min-height: max(1680px, 195vh);
   }
 }
 
 @media (max-width: 768px) {
   .about-section {
-    min-height: 225vh;
+    min-height: auto;
     padding: clamp(4.5rem, 12vw, 5.5rem) clamp(3.5rem, 11vw, 4.5rem) clamp(7rem, 15vh, 8.5rem) clamp(1.25rem, 4vw, 2rem);
   }
 
@@ -477,6 +477,5 @@
 
   .collage-stage {
     max-width: 340px;
-    min-height: max(1580px, 190vh);
   }
 }

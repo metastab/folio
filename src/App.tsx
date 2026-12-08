@@ -6,6 +6,7 @@ import SocialLinks from './components/SocialLinks/SocialLinks'
 import VinylPlayer from './components/VinylPlayer/VinylPlayer'
 import Throbber from './components/Throbber/Throbber'
 import AboutSection from './components/AboutSection/AboutSection'
+import WorkSection from './components/WorkSection/WorkSection'
 import './App.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -192,7 +193,7 @@ export default function App() {
 
       <main className="folio-main">
         {/* Page 1: Hero Viewport */}
-        <section className="hero-page" ref={heroPageRef}>
+        <section id="home" className="hero-page" ref={heroPageRef}>
           <div className="hero-page-inner">
             <div className="hero-section">
               {/* Left Column: Brand & Editorial Statement */}
@@ -238,6 +239,9 @@ export default function App() {
 
         {/* Page 2: About Me Section */}
         <AboutSection />
+
+        {/* Page 3: Main Work Section — Flagship Systems */}
+        <WorkSection />
       </main>
     </div>
   )

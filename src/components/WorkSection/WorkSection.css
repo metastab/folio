@@ -1,0 +1,389 @@
+/* ==========================================================================
+   Page 3: Flagship Work Section (GTA-6 Inspired Layout, Minimal & Direct)
+   2 Flagship Projects (Left-Aligned & Right-Aligned Mirrored Editorial Columns)
+   ========================================================================== */
+
+.work-section {
+  position: relative;
+  width: 100%;
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-primary);
+}
+
+.work-project-band + .work-project-band {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.work-stage {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  display: grid;
+  align-items: start;
+  gap: clamp(2rem, 3.8vw, 3.75rem);
+}
+
+/* Project 1: Left-aligned editorial column + right staggered media */
+.work-stage--left {
+  padding: clamp(5.5rem, 9vw, 8.5rem) clamp(7.5rem, 12vw, 11.5rem) clamp(7rem, 13vh, 10.5rem) clamp(3.5rem, 9.5vw, 10.5rem);
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+}
+
+/* Project 2: Mirrored layout — staggered media on left, right-aligned editorial column on right */
+.work-stage--right {
+  padding: clamp(5.5rem, 9vw, 8.5rem) clamp(7.5rem, 12vw, 11.5rem) clamp(7rem, 13vh, 10.5rem) clamp(2rem, 5vw, 5rem);
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+}
+
+.work-editorial-axis {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(2.75rem, 5vw, 4.25rem);
+  width: 100%;
+}
+
+.work-media-axis {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(1.5rem, 2.8vw, 2.35rem);
+  padding-top: clamp(7.5rem, 14vh, 11.5rem);
+  width: 100%;
+}
+
+.work-stage--right .work-media-axis {
+  order: 1;
+  align-items: flex-end;
+}
+
+.work-stage--right .work-editorial-axis {
+  order: 2;
+  align-items: flex-end;
+}
+
+/* ==========================================
+   Uniquely Aligned Editorial Text Column
+   ========================================== */
+.work-text-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+}
+
+.work-stage--right .work-text-col {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.work-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.5rem, 4.5vw, 4.15rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin: 0 0 clamp(1.35rem, 2.4vw, 2rem);
+}
+
+.work-hook {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.3rem, 1.9vw, 1.78rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  max-width: 24ch;
+  margin: 0 0 clamp(1.1rem, 1.9vw, 1.55rem);
+}
+
+.work-description {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(0.94rem, 1.05vw, 1.02rem);
+  font-weight: 400;
+  line-height: 1.68;
+  color: var(--text-muted);
+  max-width: 36ch;
+  margin: 0;
+}
+
+/* ==========================================
+   3 Image Placeholders (No Border Animations)
+   ========================================== */
+.work-portrait-wrap {
+  width: 100%;
+}
+
+.work-hero-wrap {
+  width: 100%;
+}
+
+.work-detail-wrap {
+  width: 68%;
+}
+
+.work-image-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+  cursor: pointer;
+}
+
+.work-image-card--hero {
+  aspect-ratio: 5 / 4;
+}
+
+.work-image-card--portrait {
+  aspect-ratio: 3 / 4;
+  background-color: var(--surface-card-elevated);
+  border-color: color-mix(in srgb, var(--text-primary) 24%, transparent);
+}
+
+.work-image-card--detail {
+  aspect-ratio: 5 / 4;
+  background-color: var(--surface-card-elevated);
+}
+
+.work-image-card:focus-visible {
+  outline: 1.5px dotted var(--text-primary);
+  outline-offset: 4px;
+}
+
+.work-image-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Minimal Static Placeholder */
+.work-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: inherit;
+}
+
+.work-placeholder-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.work-placeholder-lines line {
+  vector-effect: non-scaling-stroke;
+}
+
+.work-placeholder-index {
+  position: relative;
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  padding: 0.35rem 0.65rem;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+}
+
+/* GTA-style circular expand button in bottom-right corner */
+.work-expand-icon {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card-elevated);
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.work-expand-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ==========================================
+   True Fullscreen Image Viewer
+   ========================================== */
+.work-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 3000;
+  background-color: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.work-fullscreen-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.work-fullscreen-placeholder {
+  width: 100%;
+  height: 100%;
+  background-color: var(--surface-card);
+}
+
+.work-fullscreen-close {
+  position: fixed;
+  top: clamp(1rem, 3vw, 1.75rem);
+  right: clamp(1rem, 3vw, 1.75rem);
+  z-index: 3001;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card-elevated);
+  color: var(--text-primary);
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.work-fullscreen-close:focus-visible {
+  outline: 1.5px dotted var(--text-primary);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   Responsive Breakpoints
+   ========================================== */
+@media (max-width: 1200px) {
+  .work-stage {
+    gap: clamp(1.75rem, 3.2vw, 2.75rem);
+  }
+
+  .work-stage--left {
+    padding-left: clamp(2rem, 5vw, 4rem);
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  }
+
+  .work-stage--right {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .work-stage {
+    padding: clamp(4.5rem, 10vw, 6.5rem) clamp(4.5rem, 10vw, 6.5rem) clamp(6rem, 12vh, 8.5rem) clamp(2rem, 5vw, 3.5rem);
+    gap: 1.75rem;
+  }
+
+  .work-stage--left {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .work-stage--right {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  }
+
+  .work-editorial-axis,
+  .work-media-axis {
+    display: contents;
+  }
+
+  .work-text-col {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  .work-hook {
+    max-width: 30ch;
+  }
+
+  .work-description {
+    max-width: 52ch;
+  }
+
+  .work-hero-wrap {
+    grid-column: 1 / -1;
+    order: 2;
+  }
+
+  .work-image-card--hero {
+    aspect-ratio: 16 / 10;
+  }
+
+  .work-stage--left .work-portrait-wrap {
+    grid-column: 1 / 2;
+    order: 3;
+  }
+
+  .work-stage--left .work-detail-wrap {
+    grid-column: 2 / 3;
+    order: 4;
+    width: 100%;
+  }
+
+  .work-stage--right .work-detail-wrap {
+    grid-column: 1 / 2;
+    order: 3;
+    width: 100%;
+  }
+
+  .work-stage--right .work-portrait-wrap {
+    grid-column: 2 / 3;
+    order: 4;
+  }
+}
+
+@media (max-width: 768px) {
+  .work-stage {
+    padding: clamp(4rem, 11vw, 5.5rem) clamp(3.5rem, 11vw, 4.5rem) clamp(6rem, 14vh, 8rem) clamp(1.25rem, 4vw, 2rem);
+    gap: 1.5rem;
+  }
+
+  .work-title {
+    font-size: clamp(2.15rem, 9.5vw, 3rem);
+  }
+}
+
+@media (max-width: 600px) {
+  .work-stage--left,
+  .work-stage--right {
+    grid-template-columns: 1fr;
+  }
+
+  .work-stage--left .work-portrait-wrap,
+  .work-stage--left .work-detail-wrap,
+  .work-stage--right .work-portrait-wrap,
+  .work-stage--right .work-detail-wrap {
+    grid-column: 1 / -1;
+  }
+
+  .work-stage--right .work-portrait-wrap {
+    order: 3;
+  }
+
+  .work-stage--right .work-detail-wrap {
+    order: 4;
+  }
+}

@@ -40,7 +40,7 @@ export interface CollageMediaItem {
 
 /**
  * Editable configuration array for Page 2 Zone 1 (12-Item Asymmetrical Collage).
- * Flows vertically across a 220vh+ scroll runway; swap `src` values anytime with real images/videos.
+ * Flows vertically across a compact asymmetrical track; swap `src` values anytime with real images/videos.
  */
 export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
   {
@@ -50,8 +50,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Minimal monochrome spatial architecture elevation study',
     tag: '01 / FORM',
     slotClass: 'collage-slot-01',
-    enterOffsetY: 55,
-    parallaxEndY: -25,
+    enterOffsetY: 24,
+    parallaxEndY: -14,
     placeholder: 'architecture',
   },
   {
@@ -62,8 +62,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Muted looping wave interference showcase capture',
     tag: '02 / MOTION',
     slotClass: 'collage-slot-02',
-    enterOffsetY: 110,
-    parallaxEndY: -70,
+    enterOffsetY: 42,
+    parallaxEndY: -28,
     placeholder: 'wave',
   },
   {
@@ -73,8 +73,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Orbital mechanics interactive diagram frame',
     tag: '03 / SYSTEMS',
     slotClass: 'collage-slot-03',
-    enterOffsetY: 135,
-    parallaxEndY: -95,
+    enterOffsetY: 46,
+    parallaxEndY: -30,
     placeholder: 'orbit',
   },
   {
@@ -85,8 +85,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Looping concentric topography field capture',
     tag: '04 / ENGINE',
     slotClass: 'collage-slot-04',
-    enterOffsetY: 85,
-    parallaxEndY: -40,
+    enterOffsetY: 30,
+    parallaxEndY: -18,
     placeholder: 'topography',
   },
   {
@@ -96,8 +96,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Monochrome structural lattice geometry',
     tag: '05 / STRUCTURE',
     slotClass: 'collage-slot-05',
-    enterOffsetY: 145,
-    parallaxEndY: -85,
+    enterOffsetY: 44,
+    parallaxEndY: -28,
     placeholder: 'lattice',
   },
   {
@@ -108,8 +108,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Optical aperture kinetic prototype loop',
     tag: '06 / OPTICS',
     slotClass: 'collage-slot-06',
-    enterOffsetY: 115,
-    parallaxEndY: -60,
+    enterOffsetY: 40,
+    parallaxEndY: -24,
     placeholder: 'aperture',
   },
   {
@@ -119,8 +119,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Isometric wireframe prism composition',
     tag: '07 / GEOMETRY',
     slotClass: 'collage-slot-07',
-    enterOffsetY: 75,
-    parallaxEndY: -35,
+    enterOffsetY: 26,
+    parallaxEndY: -16,
     placeholder: 'prism',
   },
   {
@@ -131,8 +131,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Reactive signal spectrum modulation loop',
     tag: '08 / SIGNAL',
     slotClass: 'collage-slot-08',
-    enterOffsetY: 155,
-    parallaxEndY: -100,
+    enterOffsetY: 46,
+    parallaxEndY: -30,
     placeholder: 'waveform',
   },
   {
@@ -142,8 +142,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Game level architecture blueprint sheet',
     tag: '09 / BLUEPRINT',
     slotClass: 'collage-slot-09',
-    enterOffsetY: 105,
-    parallaxEndY: -50,
+    enterOffsetY: 34,
+    parallaxEndY: -20,
     placeholder: 'blueprint',
   },
   {
@@ -154,8 +154,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Physics harmonic equilibrium loop study',
     tag: '10 / PHYSICS',
     slotClass: 'collage-slot-10',
-    enterOffsetY: 140,
-    parallaxEndY: -85,
+    enterOffsetY: 42,
+    parallaxEndY: -26,
     placeholder: 'pendulum',
   },
   {
@@ -165,8 +165,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Procedural wireframe terrain mesh slice',
     tag: '11 / MESH',
     slotClass: 'collage-slot-11',
-    enterOffsetY: 90,
-    parallaxEndY: -45,
+    enterOffsetY: 30,
+    parallaxEndY: -18,
     placeholder: 'mesh',
   },
   {
@@ -177,8 +177,8 @@ export const ABOUT_COLLAGE_ITEMS: CollageMediaItem[] = [
     alt: 'Ambient radial shader pulse closure clip',
     tag: '12 / CRAFT',
     slotClass: 'collage-slot-12',
-    enterOffsetY: 160,
-    parallaxEndY: -75,
+    enterOffsetY: 46,
+    parallaxEndY: -28,
     placeholder: 'pulse',
   },
 ]
