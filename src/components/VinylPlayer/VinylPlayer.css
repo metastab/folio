@@ -1,8 +1,27 @@
 /* ==========================================================================
-   Vinyl Turntable Music Player Styles
+   Floating Cartoon Vinyl Turntable Styles (from ref-code/vinyl-player.html)
+   Light Mode -> Design 2 Pop-Sticker ink (#141422 / #fff6e9 / #ff8fab shadow)
+   Dark Mode  -> Design 1 Tactile Comic ink (#f7ede2 / #171728 / #080810 shadow)
    ========================================================================== */
 
 .vinyl-player-root {
+  /* Light Theme Palette (Pop-Sticker / Neo-Brutalist) */
+  --vp-ink: #141422;
+  --vp-disc-stroke: #141422;
+  --vp-disc-highlight: #fff6e9;
+  --vp-bed-fill: #fff6e9;
+  --vp-bed-shadow: #ff8fab;
+  --vp-disc-fill: #202136;
+  --vp-accent: #ff9f1c;
+  --vp-cartridge: #ff8fab;
+  --vp-pivot-bg: #fff6e9;
+  --vp-weight-bg: #ffffff;
+  --vp-arm-shadow: #141422;
+  --vp-arm-tube: #fff6e9;
+  --vp-arm-pin: #141422;
+  --vp-spindle-fill: #fff6e9;
+  --vp-label-bg: #ff9f1c;
+
   position: relative;
   display: flex;
   align-items: center;
@@ -16,8 +35,47 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Dark Theme Palette (Tactile Comic) */
+[data-theme='dark'] .vinyl-player-root {
+  --vp-ink: #f7ede2;
+  --vp-disc-stroke: #f7ede2;
+  --vp-disc-highlight: #f7ede2;
+  --vp-bed-fill: #0d0d18;
+  --vp-bed-shadow: #080810;
+  --vp-disc-fill: #1d1d30;
+  --vp-accent: #ffb74d;
+  --vp-cartridge: #ff8fab;
+  --vp-pivot-bg: #23233b;
+  --vp-weight-bg: #2f2f4f;
+  --vp-arm-shadow: #080810;
+  --vp-arm-tube: #f7ede2;
+  --vp-arm-pin: #f7ede2;
+  --vp-spindle-fill: #10101d;
+  --vp-label-bg: #f39eb6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .vinyl-player-root {
+    --vp-ink: #f7ede2;
+    --vp-disc-stroke: #f7ede2;
+    --vp-disc-highlight: #f7ede2;
+    --vp-bed-fill: #0d0d18;
+    --vp-bed-shadow: #080810;
+    --vp-disc-fill: #1d1d30;
+    --vp-accent: #ffb74d;
+    --vp-cartridge: #ff8fab;
+    --vp-pivot-bg: #23233b;
+    --vp-weight-bg: #2f2f4f;
+    --vp-arm-shadow: #080810;
+    --vp-arm-tube: #f7ede2;
+    --vp-arm-pin: #f7ede2;
+    --vp-spindle-fill: #10101d;
+    --vp-label-bg: #f39eb6;
+  }
+}
+
 .vinyl-player-root:focus-visible {
-  outline: 1.5px dotted var(--nav-fg, var(--text-primary));
+  outline: 2px dotted var(--vp-accent);
   outline-offset: 4px;
   border-radius: 50%;
 }
@@ -27,14 +85,104 @@
   height: 100%;
   overflow: visible;
   display: block;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .vinyl-dock-stage.is-docked .vinyl-player-root:hover .vinyl-player-svg {
   transform: scale(1.08);
 }
 
-/* Continuous, slow hypnotic vinyl spin */
+/* Hard comic shadow & platter ring */
+.vinyl-bed-shadow {
+  fill: var(--vp-bed-shadow);
+  opacity: 0.92;
+}
+
+.vinyl-bed {
+  fill: var(--vp-bed-fill);
+  stroke: var(--vp-ink);
+  stroke-width: 2.5;
+}
+
+.vinyl-bed-dash {
+  fill: none;
+  stroke: var(--vp-accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+  opacity: 0.52;
+}
+
+/* Disc body, cartoon sheen wedges & grooves */
+.vinyl-disc-body {
+  fill: var(--vp-disc-fill);
+  stroke: var(--vp-disc-stroke);
+  stroke-width: 2.4;
+}
+
+.vinyl-shine-light {
+  fill: #ffffff;
+  opacity: 0.08;
+}
+
+.vinyl-shine-accent {
+  fill: var(--vp-accent);
+  opacity: 0.14;
+}
+
+.vinyl-groove {
+  fill: none;
+  stroke: var(--vp-disc-highlight);
+  stroke-width: 1.2;
+}
+
+.vinyl-groove--major {
+  opacity: 0.22;
+}
+
+.vinyl-groove--minor {
+  opacity: 0.16;
+}
+
+.vinyl-arc {
+  fill: none;
+  stroke: var(--vp-disc-highlight);
+  stroke-linecap: round;
+}
+
+.vinyl-arc--primary {
+  stroke-width: 2.4;
+  opacity: 0.68;
+}
+
+.vinyl-arc--secondary {
+  stroke-width: 2.2;
+  opacity: 0.45;
+}
+
+/* Center label artwork & spindle */
+.vinyl-label-bg {
+  fill: var(--vp-label-bg);
+}
+
+.vinyl-label-fallback {
+  fill: var(--vp-accent);
+  stroke: var(--vp-ink);
+  stroke-width: 2;
+}
+
+.vinyl-label-ring {
+  fill: none;
+  stroke: var(--vp-ink);
+  stroke-width: 2.4;
+}
+
+.vinyl-spindle {
+  fill: var(--vp-spindle-fill);
+  stroke: var(--vp-ink);
+  stroke-width: 2;
+}
+
+/* Continuous vinyl rotation — always spinning */
 @keyframes vinyl-spin {
   from {
     transform: rotate(0deg);
@@ -44,20 +192,20 @@
   }
 }
 
-.vinyl-disk {
-  transform-origin: 210px 240px;
-  animation: vinyl-spin 22s linear infinite;
+.vinyl-rotor {
+  transform-origin: 130px 130px;
+  animation: vinyl-spin 6.5s linear infinite;
   will-change: transform;
 }
 
-/* Tonearm handle glides off & hides on pause while platter stays spinning */
+/* Tonearm Handle (Smoothly swings out & disappears on pause) */
 .tonearm-assembly {
-  transform-origin: 390px 115px;
+  transform-origin: 222px 46px;
   opacity: 1;
   transform: rotate(0deg);
   transition:
-    transform 0.65s cubic-bezier(0.25, 1, 0.5, 1),
-    opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1),
+    opacity 0.35s ease;
   will-change: transform, opacity;
 }
 
@@ -67,8 +215,57 @@
   pointer-events: none;
 }
 
+.vinyl-arm-base {
+  fill: var(--vp-pivot-bg);
+  stroke: var(--vp-ink);
+  stroke-width: 2.5;
+}
+
+.vinyl-arm-pivot-ring {
+  fill: var(--vp-accent);
+  stroke: var(--vp-arm-shadow);
+  stroke-width: 2;
+}
+
+.vinyl-arm-pivot-pin {
+  fill: var(--vp-arm-pin);
+}
+
+.vinyl-arm-weight {
+  fill: var(--vp-weight-bg);
+  stroke: var(--vp-ink);
+  stroke-width: 2.2;
+}
+
+.vinyl-arm-outline {
+  fill: none;
+  stroke: var(--vp-arm-shadow);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vinyl-arm-tube {
+  fill: none;
+  stroke: var(--vp-arm-tube);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vinyl-cartridge {
+  fill: var(--vp-cartridge);
+  stroke: var(--vp-ink);
+  stroke-width: 2.2;
+}
+
+.vinyl-stylus {
+  fill: var(--vp-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tonearm-assembly {
+  .tonearm-assembly,
+  .vinyl-player-svg {
     transition: opacity 0.2s ease;
   }
 }

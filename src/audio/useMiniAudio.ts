@@ -1,5 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TrackItem } from './tracks'
+
+export interface MiniAudioControls {
+  currentTime: number
+  duration: number
+  seekToRatio: (ratio: number) => void
+}
 
 function resolvePreferredSources(track: TrackItem): string[] {
   const sources: string[] = []
@@ -23,11 +29,17 @@ export function useMiniAudio(
   track: TrackItem,
   isPlaying: boolean,
   onEnded?: () => void
-) {
+): MiniAudioControls {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const isPlayingRef = useRef(isPlaying)
   const onEndedRef = useRef(onEnded)
   const fallbackQueueRef = useRef<string[]>([])
+
+  const [progress, setProgress] = useState({
+    trackId: track.id,
+    currentTime: 0,
+    duration: 0,
+  })
 
   useEffect(() => {
     isPlayingRef.current = isPlaying
@@ -50,6 +62,15 @@ export function useMiniAudio(
     const [primary, ...rest] = sources
     fallbackQueueRef.current = rest
 
+    const syncProgress = () => {
+      const nextDuration = Number.isFinite(audio.duration) ? audio.duration : 0
+      setProgress({
+        trackId: track.id,
+        currentTime: audio.currentTime,
+        duration: nextDuration,
+      })
+    }
+
     const handleError = () => {
       const nextFallback = fallbackQueueRef.current.shift()
       if (!nextFallback) return
@@ -64,6 +85,9 @@ export function useMiniAudio(
       onEndedRef.current?.()
     }
 
+    audio.addEventListener('loadedmetadata', syncProgress)
+    audio.addEventListener('durationchange', syncProgress)
+    audio.addEventListener('timeupdate', syncProgress)
     audio.addEventListener('error', handleError)
     audio.addEventListener('ended', handleEnded)
 
@@ -76,6 +100,9 @@ export function useMiniAudio(
     }
 
     return () => {
+      audio.removeEventListener('loadedmetadata', syncProgress)
+      audio.removeEventListener('durationchange', syncProgress)
+      audio.removeEventListener('timeupdate', syncProgress)
       audio.removeEventListener('error', handleError)
       audio.removeEventListener('ended', handleEnded)
     }
@@ -103,4 +130,27 @@ export function useMiniAudio(
       audioRef.current = null
     }
   }, [])
+
+  const seekToRatio = useCallback(
+    (ratio: number) => {
+      const audio = audioRef.current
+      if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return
+
+      const clamped = Math.max(0, Math.min(1, ratio))
+      const targetTime = clamped * audio.duration
+      audio.currentTime = targetTime
+      setProgress({
+        trackId: track.id,
+        currentTime: targetTime,
+        duration: audio.duration,
+      })
+    },
+    [track.id]
+  )
+
+  return {
+    currentTime: progress.trackId === track.id ? progress.currentTime : 0,
+    duration: progress.trackId === track.id ? progress.duration : 0,
+    seekToRatio,
+  }
 }

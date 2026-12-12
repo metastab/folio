@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Metalab — Design &amp; Engineering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg-base: #10101d;
+            --bg-surface: #18182a;
+            --ink-cream: #f7ede2;
+            --ink-shadow: #080810;
+            --accent-amber: #ffb74d;
+            --accent-amber-bright: #ffc870;
+            --accent-pink: #ff8fab;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 18% 42%, rgba(255, 183, 77, 0.055), transparent 44%),
+                radial-gradient(circle at 78% 48%, rgba(123, 223, 242, 0.05), transparent 48%),
+                radial-gradient(rgba(247, 237, 226, 0.045) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 26px 26px;
+            color: var(--ink-cream);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        .font-cartoon {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-code {
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* =========================================================
+       TACTILE COMIC SURFACES & SPRING BUTTONS
+       ========================================================= */
+        .comic-shell {
+            background: #171728;
+            border: 2.2px solid var(--ink-cream);
+            box-shadow: 5px 5px 0px var(--ink-shadow), 5px 5px 0px 2px var(--ink-cream);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .tactile-btn {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 0.15s ease,
+                border-color 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            cursor: pointer;
+        }
+
+        .tactile-btn:hover {
+            transform: translate(-1.5px, -1.5px);
+        }
+
+        .tactile-btn:active {
+            transform: translate(2.5px, 2.5px) !important;
+            box-shadow: 0px 0px 0px transparent !important;
+        }
+
+        /* =========================================================
+       CARTOON VINYL RECORD & TONEARM ANIMATIONS
+       ========================================================= */
+        @keyframes spinVinyl {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .vinyl-rotor {
+            transform-origin: 130px 130px;
+            animation: spinVinyl 4.2s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .vinyl-rotor.is-spinning {
+            animation-play-state: running;
+        }
+
+        /* Tonearm pivots smoothly onto the groove when playing */
+        .tonearm-group {
+            transform-origin: 222px 46px;
+            transform: rotate(-26deg);
+            transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .tonearm-group.is-engaged {
+            transform: rotate(0deg);
+        }
+
+        .tonearm-group:hover {
+            filter: brightness(1.08);
+        }
+
+        /* Album art gentle sticker bob when playing */
+        @keyframes stickerBob {
+
+            0%,
+            100% {
+                transform: rotate(-2deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(2.5deg) scale(1.03);
+            }
+        }
+
+        .art-playing {
+            animation: stickerBob 1.9s ease-in-out infinite;
+        }
+
+        /* Mini equalizer bars */
+        @keyframes eqBounce {
+
+            0%,
+            100% {
+                transform: scaleY(0.25);
+            }
+
+            50% {
+                transform: scaleY(1);
+            }
+        }
+
+        .eq-bar {
+            transform-origin: bottom;
+        }
+
+        .eq-playing .eq-bar:nth-child(1) {
+            animation: eqBounce 0.62s ease-in-out infinite 0.0s;
+        }
+
+        .eq-playing .eq-bar:nth-child(2) {
+            animation: eqBounce 0.52s ease-in-out infinite 0.16s;
+        }
+
+        .eq-playing .eq-bar:nth-child(3) {
+            animation: eqBounce 0.70s ease-in-out infinite 0.28s;
+        }
+
+        .eq-playing .eq-bar:nth-child(4) {
+            animation: eqBounce 0.58s ease-in-out infinite 0.10s;
+        }
+
+        /* Dashed progress track matching your screenshot */
+        .dashed-track {
+            height: 2px;
+            background-image: repeating-linear-gradient(to right,
+                    rgba(247, 237, 226, 0.28) 0px,
+                    rgba(247, 237, 226, 0.28) 5px,
+                    transparent 5px,
+                    transparent 10px);
+        }
+
+        /* Scroll indicator line pulse */
+        @keyframes scrollLinePulse {
+
+            0%,
+            100% {
+                transform: scaleY(0.75);
+                opacity: 0.45;
+            }
+
+            50% {
+                transform: scaleY(1.1);
+                opacity: 1;
+            }
+        }
+
+        .scroll-line {
+            transform-origin: top;
+            animation: scrollLinePulse 2.2s ease-in-out infinite;
+        }
+
+        /* Vertical right-rail text */
+        .writing-vertical {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+
+        /* Layout mode transitions */
+        .stage-wrapper.mode-floating .turntable-housing {
+            background: transparent !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+            padding-bottom: 0.5rem;
+        }
+
+        .stage-wrapper.mode-floating .deck-bridge {
+            opacity: 0;
+            height: 12px;
+        }
+
+        /* Callout annotation badges */
+        .fix-pin {
+            animation: pinPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pinPop {
+            from {
+                opacity: 0;
+                transform: scale(0.85) translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- =========================================================
+       HERO VIEWPORT (Full-height balanced stage)
+       ========================================================= -->
+    <section id="home"
+        class="relative min-h-screen w-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 sm:py-8">
+
+        <!-- TOP BAR: Signature Logo (Left) + Layout Inspector Pill (Center) + Nav & Theme (Right) -->
+        <header class="w-full flex items-center justify-between z-30">
+            <!-- Top-left handwritten Metalab mark -->
+            <a href="#home" aria-label="Metalab Home" class="group inline-flex items-center gap-2 focus:outline-none">
+                <svg class="w-14 sm:w-16 h-auto text-[#f7ede2] group-hover:text-amber-300 transition-colors"
+                    viewBox="0 0 180 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M12 56 C18 34, 26 14, 30 12 C32 11, 25 46, 27 48 C30 50, 44 22, 48 20 C50 19, 43 49, 47 50 C52 51, 61 36, 66 36 C70 36, 65 48, 71 48 C77 48, 86 24, 90 16 C92 12, 83 48, 89 49 C95 50, 103 37, 108 37 C112 37, 108 48, 114 48 C120 48, 132 22, 137 14 C139 11, 128 48, 135 49 C141 50, 148 37, 154 37 C159 37, 157 48, 164 46"
+                        stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M80 31 L101 29" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+                </svg>
+            </a>
+
+            <!-- Subtle Prototype Controls Pill (Toggleable Layout Modes & Fix Notes) -->
+            <div
+                class="hidden md:flex items-center gap-1.5 bg-[#161626]/90 backdrop-blur-md border border-[#f7ede2]/20 px-2 py-1.5 rounded-full shadow-lg">
+                <button id="btn-mode-unified" onclick="setStageMode('unified')"
+                    class="px-3 py-1 rounded-full text-xs font-cartoon font-semibold bg-amber-400 text-[#10101d] transition-all">
+                    Unified Deck ★
+                </button>
+                <button id="btn-mode-floating" onclick="setStageMode('floating')"
+                    class="px-3 py-1 rounded-full text-xs font-cartoon font-semibold text-slate-300 hover:text-white transition-all">
+                    Floating Vinyl
+                </button>
+                <span class="w-[1px] h-4 bg-white/15 mx-0.5"></span>
+                <button id="btn-toggle-notes" onclick="toggleFixNotes()"
+                    class="px-3 py-1 rounded-full text-xs font-mono-code text-amber-300/90 hover:bg-white/5 transition-all flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                    <span id="notes-btn-text">Show Layout Fixes</span>
+                </button>
+            </div>
+
+            <!-- Top-right Menu Trigger & Theme Peek -->
+            <div class="flex items-center gap-4">
+                <button onclick="toggleNavDrawer()" aria-label="Open Menu"
+                    class="tactile-btn w-10 h-10 rounded-xl border border-transparent hover:border-[#f7ede2]/30 hover:bg-white/5 flex flex-col items-center justify-center gap-1.5">
+                    <span class="w-5 h-[2px] bg-[#f7ede2] rounded-full"></span>
+                    <span class="w-5 h-[2px] bg-[#f7ede2] rounded-full"></span>
+                </button>
+
+                <button onclick="toggleAmbientGlow()" title="Toggle Studio Ambient Glow"
+                    aria-label="Toggle Ambient Glow"
+                    class="tactile-btn w-9 h-9 rounded-full border border-[#f7ede2]/15 hover:border-amber-300/60 flex items-center justify-center text-slate-400 hover:text-amber-300 transition-colors">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path
+                            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- =========================================================
+         MAIN HERO 2-COLUMN STAGE
+         ========================================================= -->
+        <main
+            class="max-w-6xl w-full mx-auto my-auto py-6 lg:py-0 pr-0 lg:pr-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+            <!-- LEFT COLUMN: Brand Identity, Tagline & Tactile Actions (6 cols) -->
+            <div class="lg:col-span-6 flex flex-col items-start text-left relative">
+
+                <!-- Fix Annotation #1 -->
+                <div
+                    class="fix-note hidden mb-2 px-2.5 py-1 rounded-lg bg-amber-400 text-[#10101d] font-mono-code text-[11px] font-bold shadow-[2px_2px_0px_#080810]">
+                    ✓ Fix 1: Restored kicker badge + tactile CTA anchor
+                </div>
+
+                <!-- Kicker Badge -->
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1a1a2e] border border-amber-300/40 mb-5">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span class="font-mono-code text-[11px] tracking-[0.2em] uppercase text-amber-300 font-bold">
+                        DESIGN &amp; ENGINEERING
+                    </span>
+                </div>
+
+                <!-- Hero Handwritten Wordmark ("Metalab") -->
+                <div class="w-full max-w-[360px] sm:max-w-[420px] -ml-2 mb-5">
+                    <svg class="w-full h-auto overflow-visible" viewBox="0 0 430 165" fill="none"
+                        xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Metalab">
+                        <!-- Subtle comic drop shadow behind script -->
+                        <g transform="translate(4, 5)" opacity="0.55">
+                            <path
+                                d="M18 118 C32 76, 52 24, 62 18 C67 15, 44 106, 54 114 C64 122, 98 46, 112 38 C117 35, 84 126, 74 146 C66 160, 48 156, 52 138 C56 122, 92 98, 118 96"
+                                stroke="#07070f" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path
+                                d="M114 96 C128 95, 138 84, 135 76 C132 69, 118 75, 116 90 C114 105, 128 112, 144 103 C158 95, 174 62, 184 44 C188 37, 168 103, 178 106 C187 109, 200 94, 210 84"
+                                stroke="#07070f" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path
+                                d="M226 83 C212 81, 202 93, 204 103 C206 111, 220 107, 228 92 C230 88, 227 105, 236 106 C246 107, 266 72, 282 42 C294 20, 298 12, 292 12 C284 12, 262 68, 262 96 C262 110, 276 110, 288 96 C296 86, 293 76, 284 78 C276 80, 276 96, 292 98 C306 100, 322 86, 332 82 C320 82, 310 93, 312 103 C314 110, 327 106, 334 92 C335 90, 333 105, 343 105 C354 105, 374 66, 386 38 C390 29, 383 28, 378 39 C368 62, 362 96, 372 104 C381 111, 396 98, 397 86 C398 77, 386 77, 382 87 C379 95, 392 99, 412 91"
+                                stroke="#07070f" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+                        <!-- Crisp White Calligraphic Strokes -->
+                        <path
+                            d="M18 118 C32 76, 52 24, 62 18 C67 15, 44 106, 54 114 C64 122, 98 46, 112 38 C117 35, 84 126, 74 146 C66 160, 48 156, 52 138 C56 122, 92 98, 118 96"
+                            stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                            d="M114 96 C128 95, 138 84, 135 76 C132 69, 118 75, 116 90 C114 105, 128 112, 144 103 C158 95, 174 62, 184 44 C188 37, 168 103, 178 106 C187 109, 200 94, 210 84"
+                            stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <!-- Crossbar for 't' -->
+                        <path d="M164 68 C178 65, 194 62, 206 61" stroke="#ffffff" stroke-width="5.2"
+                            stroke-linecap="round" />
+                        <path
+                            d="M226 83 C212 81, 202 93, 204 103 C206 111, 220 107, 228 92 C230 88, 227 105, 236 106 C246 107, 266 72, 282 42 C294 20, 298 12, 292 12 C284 12, 262 68, 262 96 C262 110, 276 110, 288 96 C296 86, 293 76, 284 78 C276 80, 276 96, 292 98 C306 100, 322 86, 332 82 C320 82, 310 93, 312 103 C314 110, 327 106, 334 92 C335 90, 333 105, 343 105 C354 105, 374 66, 386 38 C390 29, 383 28, 378 39 C368 62, 362 96, 372 104 C381 111, 396 98, 397 86 C398 77, 386 77, 382 87 C379 95, 392 99, 412 91"
+                            stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <!-- Subtitle Copy -->
+                <p class="text-slate-300/90 text-base sm:text-lg leading-relaxed max-w-md mb-7">
+                    Specializing in high-craft interactive systems, game development, and system architecture.
+                </p>
+
+                <!-- Tactile CTA Row -->
+                <div class="flex flex-wrap items-center gap-3.5">
+                    <a href="#selected-work"
+                        class="tactile-btn px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#10101d] font-cartoon font-bold text-sm sm:text-base border-2 border-[#f7ede2] shadow-[4px_4px_0px_#080810] inline-flex items-center gap-2">
+                        <span>Explore Work</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5v14M19 12l-7 7-7-7" />
+                        </svg>
+                    </a>
+
+                    <button onclick="triggerScratch()"
+                        class="tactile-btn px-4 py-3 rounded-2xl bg-[#19192b] hover:bg-[#22223a] text-[#f7ede2] font-mono-code text-xs sm:text-sm border-2 border-[#f7ede2]/35 hover:border-[#f7ede2] shadow-[3px_3px_0px_#080810] inline-flex items-center gap-2">
+                        <span class="text-amber-300">✦</span>
+                        <span>Spin &amp; Scratch</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- =========================================================
+           RIGHT COLUMN: CARTOONISH TURNTABLE + TACTILE COMIC PLAYER
+           ========================================================= -->
+            <div class="lg:col-span-6 flex flex-col items-center lg:items-end justify-center relative">
+
+                <!-- Fix Annotation #2 -->
+                <div
+                    class="fix-note hidden mb-2 px-2.5 py-1 rounded-lg bg-pink-400 text-[#10101d] font-mono-code text-[11px] font-bold shadow-[2px_2px_0px_#080810]">
+                    ✓ Fix 2: Cartoon illustrated vinyl + tonearm docked to player
+                </div>
+
+                <div id="stage-wrapper" class="stage-wrapper w-full max-w-[370px] flex flex-col items-center">
+
+                    <!-- TOP MODULE: Cartoon Vinyl Turntable Deck -->
+                    <div
+                        class="turntable-housing w-full bg-[#151525] border-2 border-[#f7ede2] rounded-t-[26px] rounded-b-[18px] p-4 pb-3 shadow-[5px_5px_0px_#080810,5px_5px_0px_2px_#f7ede2] relative z-10 transition-all duration-300">
+                        <!-- Turntable Top Status Strip -->
+                        <div class="flex items-center justify-between px-1 mb-1">
+                            <div class="flex items-center gap-1.5">
+                                <span id="turntable-led"
+                                    class="w-2.5 h-2.5 rounded-full bg-slate-600 border border-[#f7ede2]/50 transition-colors"></span>
+                                <span class="font-mono-code text-[10px] tracking-widest uppercase text-slate-400">
+                                    DECK-01 // 33⅓ RPM
+                                </span>
+                            </div>
+                            <span class="font-mono-code text-[10px] text-amber-300/80">
+                                TAP VINYL OR ARM
+                            </span>
+                        </div>
+
+                        <!-- Custom Illustrated Cartoon Vinyl + Interactive Tonearm SVG -->
+                        <div class="relative w-full flex items-center justify-center my-0.5">
+                            <svg id="turntable-svg" viewBox="0 0 280 245"
+                                class="w-full max-w-[265px] h-auto overflow-visible select-none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <!-- Platter Base Ring (Stationary dark ink bed) -->
+                                <circle cx="130" cy="130" r="102" fill="#0d0d18" stroke="#f7ede2" stroke-width="2.5" />
+                                <circle cx="130" cy="130" r="97" fill="none" stroke="#ffb74d" stroke-width="1"
+                                    stroke-dasharray="4 6" opacity="0.45" />
+
+                                <!-- SPINNING CARTOON VINYL DISC -->
+                                <g id="vinyl-rotor" class="vinyl-rotor cursor-pointer" onclick="togglePlay()">
+                                    <!-- Outer Vinyl Body -->
+                                    <circle cx="130" cy="130" r="93" fill="#1d1d30" stroke="#f7ede2"
+                                        stroke-width="2.4" />
+
+                                    <!-- Cel-Shaded Cartoon Shine Wedges (matches the sheen from screenshot, stylized!) -->
+                                    <path d="M130 130 L68 60 A92 92 0 0 1 130 38 Z" fill="#ffffff" opacity="0.07" />
+                                    <path d="M130 130 L192 200 A92 92 0 0 1 130 222 Z" fill="#ffffff" opacity="0.07" />
+                                    <path d="M130 130 L176 50 A92 92 0 0 1 198 68 Z" fill="#ffb74d" opacity="0.11" />
+
+                                    <!-- Illustrated Vinyl Grooves -->
+                                    <circle cx="130" cy="130" r="82" fill="none" stroke="#f7ede2" stroke-width="1.2"
+                                        opacity="0.22" />
+                                    <circle cx="130" cy="130" r="71" fill="none" stroke="#f7ede2" stroke-width="1.2"
+                                        opacity="0.18" />
+                                    <circle cx="130" cy="130" r="60" fill="none" stroke="#f7ede2" stroke-width="1.2"
+                                        opacity="0.22" />
+                                    <circle cx="130" cy="130" r="49" fill="none" stroke="#f7ede2" stroke-width="1.2"
+                                        opacity="0.16" />
+
+                                    <!-- Playful White Comic Rim Highlight Arcs -->
+                                    <path d="M56 96 A80 80 0 0 1 98 56" fill="none" stroke="#f7ede2" stroke-width="2.4"
+                                        stroke-linecap="round" opacity="0.65" />
+                                    <path d="M204 164 A80 80 0 0 1 162 204" fill="none" stroke="#f7ede2"
+                                        stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+
+                                    <!-- Dynamic Center Sticker Label (Updates per track!) -->
+                                    <g id="vinyl-center-label"></g>
+
+                                    <!-- Center Spindle Hole -->
+                                    <circle cx="130" cy="130" r="6.5" fill="#10101d" stroke="#f7ede2"
+                                        stroke-width="2" />
+                                </g>
+
+                                <!-- INTERACTIVE CARTOON TONEARM (Top-Right Pivot) -->
+                                <g id="tonearm-group" class="tonearm-group" onclick="togglePlay()">
+                                    <title>Click tonearm to drop / lift needle</title>
+                                    <!-- Pivot Base Housing -->
+                                    <circle cx="222" cy="46" r="20" fill="#23233b" stroke="#f7ede2"
+                                        stroke-width="2.5" />
+                                    <circle cx="222" cy="46" r="11" fill="#ffb74d" stroke="#10101d" stroke-width="2" />
+                                    <circle cx="222" cy="46" r="3.5" fill="#f7ede2" />
+
+                                    <!-- Counterweight -->
+                                    <rect x="213" y="16" width="18" height="14" rx="5" fill="#2f2f4f" stroke="#f7ede2"
+                                        stroke-width="2.2" />
+
+                                    <!-- Tonearm Tube (Comic ink outline + highlight) -->
+                                    <path d="M222 46 L216 126 L186 164" fill="none" stroke="#080810" stroke-width="9"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M222 46 L216 126 L186 164" fill="none" stroke="#f7ede2" stroke-width="5.5"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+
+                                    <!-- Cartoon Headshell / Needle Cartridge -->
+                                    <g transform="translate(186, 164) rotate(38)">
+                                        <rect x="-8" y="-4" width="16" height="22" rx="4" fill="#ff8fab"
+                                            stroke="#f7ede2" stroke-width="2.2" />
+                                        <circle cx="0" cy="13" r="2.2" fill="#ffb74d" />
+                                    </g>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Mechanical Connector Bridge (visual link in Unified mode) -->
+                    <div
+                        class="deck-bridge w-[84%] h-3 bg-[#121220] border-x-2 border-[#f7ede2] flex items-center justify-between px-4 transition-all duration-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400/70"></span>
+                        <span class="w-12 h-[2px] bg-[#f7ede2]/25 rounded-full"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400/70"></span>
+                    </div>
+
+                    <!-- BOTTOM MODULE: Your Tactile Comic Player Card ("Juicy" by "metastab") -->
+                    <div class="comic-shell w-full rounded-[22px] p-4 sm:p-5 relative z-20">
+                        <!-- Top Row: Artwork + Track Title + 3-Dot Menu -->
+                        <div class="flex items-center gap-3.5">
+                            <!-- Cartoon Track Cover Art -->
+                            <div id="art-wrapper" onclick="togglePlay()" title="Play / Pause"
+                                class="w-[62px] h-[62px] rounded-2xl border-2 border-[#f7ede2] shadow-[3px_3px_0px_#080810] overflow-hidden shrink-0 cursor-pointer transition-transform hover:-rotate-3">
+                                <div id="player-artwork" class="w-full h-full"></div>
+                            </div>
+
+                            <!-- Track Metadata -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h2 id="player-title"
+                                        class="font-cartoon font-bold text-xl sm:text-2xl text-[#fff8f0] leading-none truncate">
+                                        Juicy
+                                    </h2>
+                                    <!-- Equalizer Bars -->
+                                    <div id="eq-bars"
+                                        class="flex items-end gap-[2.5px] h-3 opacity-45 transition-opacity">
+                                        <span class="eq-bar w-[2.5px] h-full bg-amber-400 rounded-full"></span>
+                                        <span class="eq-bar w-[2.5px] h-full bg-pink-400 rounded-full"></span>
+                                        <span class="eq-bar w-[2.5px] h-full bg-amber-400 rounded-full"></span>
+                                        <span class="eq-bar w-[2.5px] h-full bg-pink-400 rounded-full"></span>
+                                    </div>
+                                </div>
+                                <p id="player-artist"
+                                    class="font-mono-code text-xs sm:text-sm text-slate-400 mt-1 truncate">
+                                    metastab
+                                </p>
+                            </div>
+
+                            <!-- Track Switcher Popover Button -->
+                            <div class="relative self-start">
+                                <button id="track-menu-btn" onclick="toggleTrackMenu()" aria-label="Choose track"
+                                    class="tactile-btn w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-amber-300 hover:bg-white/5">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="5" cy="12" r="2.2" />
+                                        <circle cx="12" cy="12" r="2.2" />
+                                        <circle cx="19" cy="12" r="2.2" />
+                                    </svg>
+                                </button>
+
+                                <div id="track-menu-popover"
+                                    class="hidden absolute right-0 top-9 w-44 rounded-2xl bg-[#18182a] border-2 border-[#f7ede2] shadow-[4px_4px_0px_#080810] p-1.5 z-40 text-xs font-cartoon">
+                                    <button onclick="selectTrack(0); toggleTrackMenu()"
+                                        class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-400 hover:text-[#10101d] text-slate-200 flex items-center justify-between">
+                                        <span>🍊 Juicy</span>
+                                        <span class="font-mono-code text-[10px] opacity-75">1:02</span>
+                                    </button>
+                                    <button onclick="selectTrack(1); toggleTrackMenu()"
+                                        class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-400 hover:text-[#10101d] text-slate-200 flex items-center justify-between">
+                                        <span>🌅 soothe</span>
+                                        <span class="font-mono-code text-[10px] opacity-75">1:48</span>
+                                    </button>
+                                    <button onclick="selectTrack(2); toggleTrackMenu()"
+                                        class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-400 hover:text-[#10101d] text-slate-200 flex items-center justify-between">
+                                        <span>🍓 bit-berry</span>
+                                        <span class="font-mono-code text-[10px] opacity-75">1:26</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dashed Scrubber Bar + Timestamps -->
+                        <div class="mt-4 mb-3">
+                            <div id="scrubber-hit" onclick="scrubTo(event)" class="cursor-pointer py-1.5 group">
+                                <div class="dashed-track w-full relative flex items-center">
+                                    <div id="progress-fill" style="width: 10%"
+                                        class="h-[3px] bg-amber-400 rounded-full relative transition-all duration-150">
+                                        <span
+                                            class="w-3 h-3 rounded-full bg-amber-300 border-2 border-[#10101d] shadow-[1px_1px_0px_#080810] absolute -right-1.5 top-1/2 -translate-y-1/2 group-hover:scale-125 transition-transform"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between font-mono-code text-[11px] text-slate-400 mt-0.5">
+                                <span id="time-elapsed">0:06</span>
+                                <span id="time-duration">1:02</span>
+                            </div>
+                        </div>
+
+                        <!-- Transport Controls -->
+                        <div class="flex items-center justify-center gap-4">
+                            <button onclick="prevTrack()" aria-label="Previous Track"
+                                class="tactile-btn w-10 h-10 rounded-xl bg-[#222238] hover:bg-[#2c2c47] text-[#f7ede2] border-2 border-[#f7ede2]/45 hover:border-[#f7ede2] shadow-[2px_2px_0px_#080810] flex items-center justify-center">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="5" y="6" width="2.6" height="12" rx="1.3" />
+                                    <path
+                                        d="M18.5 6.8c0-.9-1-1.4-1.8-.9l-7.5 5.2c-.6.4-.6 1.4 0 1.8l7.5 5.2c.8.5 1.8 0 1.8-.9V6.8z" />
+                                </svg>
+                            </button>
+
+                            <button id="play-pause-btn" onclick="togglePlay()" aria-label="Play or Pause"
+                                class="tactile-btn w-13 h-13 w-[52px] h-[52px] rounded-full bg-amber-400 hover:bg-amber-300 text-[#10101d] border-2 border-[#f7ede2] shadow-[3px_3px_0px_#080810] flex items-center justify-center">
+                                <svg id="play-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                                    class="ml-0.5">
+                                    <path
+                                        d="M8 5.8c0-1 1.1-1.6 2-1l9.2 6.2c.8.5.8 1.5 0 2L10 19.2c-.9.6-2 0-2-1V5.8z" />
+                                </svg>
+                                <svg id="pause-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                                    class="hidden">
+                                    <rect x="6.5" y="5.5" width="3.8" height="13" rx="1.9" />
+                                    <rect x="13.7" y="5.5" width="3.8" height="13" rx="1.9" />
+                                </svg>
+                            </button>
+
+                            <button onclick="nextTrack()" aria-label="Next Track"
+                                class="tactile-btn w-10 h-10 rounded-xl bg-[#222238] hover:bg-[#2c2c47] text-[#f7ede2] border-2 border-[#f7ede2]/45 hover:border-[#f7ede2] shadow-[2px_2px_0px_#080810] flex items-center justify-center">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="16.4" y="6" width="2.6" height="12" rx="1.3" />
+                                    <path
+                                        d="M5.5 6.8c0-.9 1-1.4 1.8-.9l7.5 5.2c.6.4.6 1.4 0 1.8l-7.5 5.2c-.8.5-1.8 0-1.8-.9V6.8z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- =========================================================
+         FAR-RIGHT VERTICAL RAIL (Aligned Socials + HOME Indicator)
+         ========================================================= -->
+        <aside aria-label="Social Links and Section Indicator"
+            class="hidden lg:flex flex-col items-center justify-between fixed right-7 top-1/2 -translate-y-1/2 h-[330px] z-20">
+            <!-- Fix Annotation #3 -->
+            <div
+                class="fix-note hidden absolute -left-48 top-0 w-44 px-2.5 py-1 rounded-lg bg-cyan-300 text-[#10101d] font-mono-code text-[10px] font-bold shadow-[2px_2px_0px_#080810]">
+                ✓ Fix 3: Anchored vertical rail with active indicator pip
+            </div>
+
+            <!-- Social Icons -->
+            <div class="flex flex-col items-center gap-4 text-slate-400">
+                <a href="https://github.com" target="_blank" rel="noreferrer" aria-label="GitHub"
+                    class="hover:text-amber-300 hover:scale-110 transition-all">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                    </svg>
+                </a>
+                <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"
+                    class="hover:text-amber-300 hover:scale-110 transition-all">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </a>
+                <a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn"
+                    class="hover:text-amber-300 hover:scale-110 transition-all">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Connecting Hairline -->
+            <div class="w-[1px] h-12 bg-gradient-to-b from-slate-500/40 to-amber-300/60"></div>
+
+            <!-- Vertical Section Label + Active Pip -->
+            <div class="flex flex-col items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]"></span>
+                <span class="writing-vertical font-mono-code text-[11px] tracking-[0.28em] text-slate-300 uppercase">
+                    HOME
+                </span>
+            </div>
+        </aside>
+
+        <!-- =========================================================
+         BOTTOM CENTER: LEGIBLE SCROLL TO REVEAL CUE
+         ========================================================= -->
+        <div class="w-full flex flex-col items-center justify-center pt-2 z-20 relative">
+            <a href="#selected-work"
+                class="group flex flex-col items-center gap-2.5 text-slate-300/80 hover:text-amber-300 transition-colors">
+                <span
+                    class="scroll-line w-[1.5px] h-7 bg-gradient-to-b from-amber-300 to-transparent rounded-full"></span>
+                <span class="font-mono-code text-[10px] sm:text-[11px] tracking-[0.28em] uppercase">
+                    SCROLL TO REVEAL
+                </span>
+            </a>
+        </div>
+    </section>
+
+    <!-- =========================================================
+       BELOW-THE-FOLD PREVIEW SECTION (So "Scroll to Reveal" works!)
+       ========================================================= -->
+    <section id="selected-work" class="max-w-6xl w-full mx-auto px-6 sm:px-10 lg:px-14 py-20 border-t border-white/10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="font-mono-code text-xs uppercase tracking-[0.22em] text-amber-300">
+                    01 // SELECTED SYSTEMS
+                </span>
+                <h2 class="font-cartoon text-3xl sm:text-4xl font-bold text-[#f7ede2] mt-1">
+                    Interactive Craft &amp; Engines
+                </h2>
+            </div>
+            <a href="#home" class="font-mono-code text-xs text-slate-400 hover:text-amber-300 underline">
+                ↑ Back to Turntable
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article class="comic-shell rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span
+                        class="inline-block font-mono-code text-[11px] px-2.5 py-0.5 rounded-md bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">
+                        GAME ENGINE
+                    </span>
+                    <h3 class="font-cartoon text-xl font-bold text-white mb-2">Spring &amp; Tactile UI Kit</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Deterministic spring physics and frame-accurate input buffering built for web-native interactive
+                        toys.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between font-mono-code text-xs text-slate-400">
+                    <span>TypeScript • WebGL</span>
+                    <span class="text-amber-300">60 FPS</span>
+                </div>
+            </article>
+
+            <article class="comic-shell rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span
+                        class="inline-block font-mono-code text-[11px] px-2.5 py-0.5 rounded-md bg-pink-400/15 text-pink-300 border border-pink-400/30 mb-3">
+                        AUDIO SYNTH
+                    </span>
+                    <h3 class="font-cartoon text-xl font-bold text-white mb-2">WebAudio Groove Box</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Zero-asset procedural synthesis powering ambient portfolio soundtracks and tactile foley
+                        feedback.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between font-mono-code text-xs text-slate-400">
+                    <span>Web Audio API</span>
+                    <span class="text-pink-300">Zero-Deps</span>
+                </div>
+            </article>
+
+            <article class="comic-shell rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span
+                        class="inline-block font-mono-code text-[11px] px-2.5 py-0.5 rounded-md bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 mb-3">
+                        ARCHITECTURE
+                    </span>
+                    <h3 class="font-cartoon text-xl font-bold text-white mb-2">Distributed State Graph</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Low-latency multiplayer state synchronization with rollback prediction and visual node
+                        telemetry.
+                    </p>
+                </div>
+                <div
+                    class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between font-mono-code text-xs text-slate-400">
+                    <span>Rust • WebSockets</span>
+                    <span class="text-cyan-300">&lt;12ms RTT</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- =========================================================
+       SLIDE-OVER NAVIGATION DRAWER
+       ========================================================= -->
+    <div id="nav-drawer" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex justify-end">
+        <div class="w-full max-w-xs bg-[#151525] border-l-2 border-[#f7ede2] h-full p-7 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between pb-6 border-b border-white/10">
+                    <span class="font-mono-code text-xs tracking-widest uppercase text-amber-300">NAVIGATION</span>
+                    <button onclick="toggleNavDrawer()"
+                        class="tactile-btn w-9 h-9 rounded-xl border border-[#f7ede2]/40 flex items-center justify-center text-[#f7ede2]">
+                        ✕
+                    </button>
+                </div>
+                <nav class="flex flex-col gap-4 mt-8 font-cartoon text-2xl font-bold">
+                    <a href="#home" onclick="toggleNavDrawer()"
+                        class="text-amber-300 hover:translate-x-1 transition-transform">01. Home</a>
+                    <a href="#selected-work" onclick="toggleNavDrawer()"
+                        class="text-[#f7ede2] hover:text-amber-300 hover:translate-x-1 transition-all">02. Systems &amp;
+                        Work</a>
+                    <button onclick="toggleNavDrawer(); toggleFixNotes()"
+                        class="text-left text-[#f7ede2] hover:text-amber-300 hover:translate-x-1 transition-all">
+                        03. Layout Fix Notes
+                    </button>
+                </nav>
+            </div>
+            <div class="font-mono-code text-xs text-slate-400">
+                metastab // design &amp; engineering
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // TRACK DEFINITIONS (Synchronized across Turntable & Card)
+        // =========================================================
+        const TRACKS = [
+            {
+                title: "Juicy",
+                artist: "metastab",
+                durationSec: 62,
+                notes: [261.63, 329.63, 392.00, 493.88], // Cmaj7
+                cardArt: `
+          <svg viewBox="0 0 100 100" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="#f39eb6"/>
+            <circle cx="20" cy="22" r="2.2" fill="#fff3b0"/>
+            <circle cx="82" cy="26" r="2.5" fill="#fff3b0"/>
+            <path d="M32 58 Q32 76 29 82 Q27 86 31 86 Q35 86 34 80 Q34 72 36 62 Z" fill="#ffbe3b" stroke="#2b1d16" stroke-width="2.2"/>
+            <path d="M48 64 Q48 84 46 90 Q44 94 48 94 Q52 94 51 88 Q50 78 52 64 Z" fill="#ffbe3b" stroke="#2b1d16" stroke-width="2.2"/>
+            <path d="M64 58 Q65 73 68 78 Q70 81 66 82 Q62 82 62 76 Q61 68 60 60 Z" fill="#ffbe3b" stroke="#2b1d16" stroke-width="2.2"/>
+            <circle cx="50" cy="45" r="27" fill="#ff9f1c" stroke="#2b1d16" stroke-width="3"/>
+            <circle cx="50" cy="45" r="21.5" fill="#fff5d6" stroke="#2b1d16" stroke-width="2"/>
+            <g fill="#ffbe3b" stroke="#2b1d16" stroke-width="1.8">
+              <path d="M50 45 L50 26 A19 19 0 0 1 66 35 Z"/>
+              <path d="M50 45 L68 41 A19 19 0 0 1 64 58 Z"/>
+              <path d="M50 45 L60 62 A19 19 0 0 1 42 62 Z"/>
+              <path d="M50 45 L37 58 A19 19 0 0 1 32 42 Z"/>
+              <path d="M50 45 L34 36 A19 19 0 0 1 47 26 Z"/>
+            </g>
+            <circle cx="50" cy="45" r="3.2" fill="#fff5d6" stroke="#2b1d16" stroke-width="1.8"/>
+          </svg>
+        `,
+                vinylLabel: `
+          <circle cx="130" cy="130" r="33" fill="#f39eb6" stroke="#f7ede2" stroke-width="2.4"/>
+          <circle cx="130" cy="130" r="22" fill="#ff9f1c" stroke="#10101d" stroke-width="2"/>
+          <circle cx="130" cy="130" r="17" fill="#fff5d6" stroke="#10101d" stroke-width="1.5"/>
+          <path d="M130 130 L130 115 A15 15 0 0 1 143 123 Z" fill="#ffbe3b" stroke="#10101d" stroke-width="1.3"/>
+          <path d="M130 130 L144 127 A15 15 0 0 1 140 141 Z" fill="#ffbe3b" stroke="#10101d" stroke-width="1.3"/>
+          <path d="M130 130 L137 143 A15 15 0 0 1 122 143 Z" fill="#ffbe3b" stroke="#10101d" stroke-width="1.3"/>
+          <path d="M130 130 L119 140 A15 15 0 0 1 116 126 Z" fill="#ffbe3b" stroke="#10101d" stroke-width="1.3"/>
+          <path d="M130 130 L118 122 A15 15 0 0 1 128 115 Z" fill="#ffbe3b" stroke="#10101d" stroke-width="1.3"/>
+        `
+            },
+            {
+                title: "soothe",
+                artist: "metastab",
+                durationSec: 108,
+                notes: [220.00, 261.63, 329.63, 392.00], // Am7
+                cardArt: `
+          <svg viewBox="0 0 100 100" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="#a8dadc"/>
+            <circle cx="66" cy="34" r="14" fill="#ffd166" stroke="#1d3557" stroke-width="2.5"/>
+            <path d="M0 62 Q16 56 32 62 T64 62 T100 62 L100 100 L0 100 Z" fill="#4ea8de" stroke="#1d3557" stroke-width="2.5"/>
+            <path d="M0 74 Q20 68 40 74 T80 74 T100 74 L100 100 L0 100 Z" fill="#5e60ce" stroke="#1d3557" stroke-width="2.5"/>
+          </svg>
+        `,
+                vinylLabel: `
+          <circle cx="130" cy="130" r="33" fill="#a8dadc" stroke="#f7ede2" stroke-width="2.4"/>
+          <circle cx="141" cy="120" r="8" fill="#ffd166" stroke="#10101d" stroke-width="1.8"/>
+          <path d="M98 134 Q114 128 130 134 T162 134 A32 32 0 0 1 98 134 Z" fill="#4ea8de" stroke="#10101d" stroke-width="1.8"/>
+          <circle cx="130" cy="130" r="32" fill="none" stroke="#f7ede2" stroke-width="2.4"/>
+        `
+            },
+            {
+                title: "bit-berry",
+                artist: "metastab",
+                durationSec: 86,
+                notes: [293.66, 349.23, 440.00, 523.25], // Dm7
+                cardArt: `
+          <svg viewBox="0 0 100 100" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="#cdb4db"/>
+            <path d="M50 30 C72 30 78 52 68 72 C61 84 39 84 32 72 C22 52 28 30 50 30 Z" fill="#ff5d8f" stroke="#1f1629" stroke-width="3"/>
+            <path d="M50 32 L34 22 L42 33 L28 36 L44 39 L50 45 L56 39 L72 36 L58 33 L66 22 Z" fill="#52b788" stroke="#1f1629" stroke-width="2.4"/>
+            <circle cx="42" cy="55" r="3" fill="#1f1629"/>
+            <circle cx="58" cy="55" r="3" fill="#1f1629"/>
+          </svg>
+        `,
+                vinylLabel: `
+          <circle cx="130" cy="130" r="33" fill="#cdb4db" stroke="#f7ede2" stroke-width="2.4"/>
+          <circle cx="130" cy="130" r="20" fill="#ff5d8f" stroke="#10101d" stroke-width="2"/>
+          <circle cx="121" cy="122" r="2" fill="#ffe5ec"/>
+          <circle cx="139" cy="124" r="2" fill="#ffe5ec"/>
+          <circle cx="130" cy="141" r="2" fill="#ffe5ec"/>
+        `
+            }
+        ];
+
+        // =========================================================
+        // STATE & DOM SYNC
+        // =========================================================
+        let currentIdx = 0;
+        let isPlaying = false;
+        let progressPct = 10;
+        let progressTimer = null;
+        let audioCtx = null;
+        let noteTimer = null;
+        let noteStep = 0;
+        let showNotes = false;
+        let ambientBoost = false;
+
+        function renderActiveTrack() {
+            const t = TRACKS[currentIdx];
+            document.getElementById("player-title").textContent = t.title;
+            document.getElementById("player-artist").textContent = t.artist;
+            document.getElementById("player-artwork").innerHTML = t.cardArt;
+            document.getElementById("vinyl-center-label").innerHTML = t.vinylLabel;
+            updateProgressUI();
+        }
+
+        function formatSec(s) {
+            const mins = Math.floor(s / 60);
+            const secs = Math.floor(s % 60);
+            return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+        }
+
+        function updateProgressUI() {
+            const t = TRACKS[currentIdx];
+            const elapsed = (progressPct / 100) * t.durationSec;
+            document.getElementById("time-elapsed").textContent = formatSec(elapsed);
+            document.getElementById("time-duration").textContent = formatSec(t.durationSec);
+            document.getElementById("progress-fill").style.width = `${progressPct}%`;
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            syncPlaybackVisuals();
+        }
+
+        function syncPlaybackVisuals() {
+            const rotor = document.getElementById("vinyl-rotor");
+            const arm = document.getElementById("tonearm-group");
+            const led = document.getElementById("turntable-led");
+            const art = document.getElementById("art-wrapper");
+            const eq = document.getElementById("eq-bars");
+            const playIcon = document.getElementById("play-icon");
+            const pauseIcon = document.getElementById("pause-icon");
+
+            if (isPlaying) {
+                rotor.classList.add("is-spinning");
+                arm.classList.add("is-engaged");
+                led.classList.remove("bg-slate-600");
+                led.classList.add("bg-amber-400", "shadow-[0_0_8px_#fbbf24]");
+                art.classList.add("art-playing");
+                eq.classList.add("eq-playing");
+                eq.classList.remove("opacity-45");
+                playIcon.classList.add("hidden");
+                pauseIcon.classList.remove("hidden");
+                startProgressLoop();
+                startSynthLoop();
+            } else {
+                rotor.classList.remove("is-spinning");
+                arm.classList.remove("is-engaged");
+                led.classList.add("bg-slate-600");
+                led.classList.remove("bg-amber-400", "shadow-[0_0_8px_#fbbf24]");
+                art.classList.remove("art-playing");
+                eq.classList.remove("eq-playing");
+                eq.classList.add("opacity-45");
+                playIcon.classList.remove("hidden");
+                pauseIcon.classList.add("hidden");
+                stopProgressLoop();
+                stopSynthLoop();
+            }
+        }
+
+        function nextTrack() {
+            currentIdx = (currentIdx + 1) % TRACKS.length;
+            progressPct = 0;
+            renderActiveTrack();
+            if (isPlaying) {
+                stopSynthLoop();
+                startSynthLoop();
+            }
+        }
+
+        function prevTrack() {
+            currentIdx = (currentIdx - 1 + TRACKS.length) % TRACKS.length;
+            progressPct = 0;
+            renderActiveTrack();
+            if (isPlaying) {
+                stopSynthLoop();
+                startSynthLoop();
+            }
+        }
+
+        function selectTrack(idx) {
+            currentIdx = idx;
+            progressPct = 0;
+            renderActiveTrack();
+            if (!isPlaying) {
+                isPlaying = true;
+                syncPlaybackVisuals();
+            } else {
+                stopSynthLoop();
+                startSynthLoop();
+            }
+        }
+
+        function scrubTo(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            progressPct = Math.round(ratio * 100);
+            updateProgressUI();
+        }
+
+        function startProgressLoop() {
+            stopProgressLoop();
+            progressTimer = setInterval(() => {
+                progressPct += 0.8;
+                if (progressPct >= 100) {
+                    nextTrack();
+                } else {
+                    updateProgressUI();
+                }
+            }, 500);
+        }
+
+        function stopProgressLoop() {
+            if (progressTimer) clearInterval(progressTimer);
+        }
+
+        // =========================================================
+        // PLAYFUL SCRATCH & WEB AUDIO SYNTH
+        // =========================================================
+        function ensureAudio() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new Ctx();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+        }
+
+        function triggerScratch() {
+            // Visual spring jolt on the turntable housing
+            const housing = document.querySelector(".turntable-housing");
+            housing.style.transform = "rotate(-2deg) scale(1.02)";
+            setTimeout(() => {
+                housing.style.transform = "";
+            }, 180);
+
+            // Synthesize a cute vinyl scratch chirp
+            try {
+                ensureAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+                osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.05, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            } catch (e) { }
+
+            if (!isPlaying) {
+                isPlaying = true;
+                syncPlaybackVisuals();
+            }
+        }
+
+        function playChime(freq) {
+            try {
+                ensureAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.04, now + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            } catch (e) { }
+        }
+
+        function startSynthLoop() {
+            stopSynthLoop();
+            noteStep = 0;
+            const notes = TRACKS[currentIdx].notes;
+            playChime(notes[0]);
+            noteTimer = setInterval(() => {
+                noteStep = (noteStep + 1) % notes.length;
+                playChime(notes[noteStep]);
+            }, 440);
+        }
+
+        function stopSynthLoop() {
+            if (noteTimer) clearInterval(noteTimer);
+        }
+
+        // =========================================================
+        // LAYOUT STAGE MODES & INSPECTOR HELPERS
+        // =========================================================
+        function setStageMode(mode) {
+            const wrapper = document.getElementById("stage-wrapper");
+            const btnUnified = document.getElementById("btn-mode-unified");
+            const btnFloating = document.getElementById("btn-mode-floating");
+
+            if (mode === "floating") {
+                wrapper.classList.add("mode-floating");
+                btnFloating.className = "px-3 py-1 rounded-full text-xs font-cartoon font-semibold bg-amber-400 text-[#10101d] transition-all";
+                btnUnified.className = "px-3 py-1 rounded-full text-xs font-cartoon font-semibold text-slate-300 hover:text-white transition-all";
+            } else {
+                wrapper.classList.remove("mode-floating");
+                btnUnified.className = "px-3 py-1 rounded-full text-xs font-cartoon font-semibold bg-amber-400 text-[#10101d] transition-all";
+                btnFloating.className = "px-3 py-1 rounded-full text-xs font-cartoon font-semibold text-slate-300 hover:text-white transition-all";
+            }
+        }
+
+        function toggleFixNotes() {
+            showNotes = !showNotes;
+            document.querySelectorAll(".fix-note").forEach((el) => {
+                if (showNotes) {
+                    el.classList.remove("hidden");
+                    el.classList.add("fix-pin");
+                } else {
+                    el.classList.add("hidden");
+                }
+            });
+            document.getElementById("notes-btn-text").textContent = showNotes ? "Hide Layout Fixes" : "Show Layout Fixes";
+        }
+
+        function toggleTrackMenu() {
+            document.getElementById("track-menu-popover").classList.toggle("hidden");
+        }
+
+        function toggleNavDrawer() {
+            document.getElementById("nav-drawer").classList.toggle("hidden");
+        }
+
+        function toggleAmbientGlow() {
+            ambientBoost = !ambientBoost;
+            document.body.style.backgroundImage = ambientBoost
+                ? `radial-gradient(circle at 22% 45%, rgba(255, 183, 77, 0.13), transparent 48%),
+           radial-gradient(circle at 78% 50%, rgba(255, 143, 171, 0.11), transparent 50%),
+           radial-gradient(rgba(247, 237, 226, 0.055) 1px, transparent 1px)`
+                : `radial-gradient(circle at 18% 42%, rgba(255, 183, 77, 0.055), transparent 44%),
+           radial-gradient(circle at 78% 48%, rgba(123, 223, 242, 0.05), transparent 48%),
+           radial-gradient(rgba(247, 237, 226, 0.045) 1px, transparent 1px)`;
+        }
+
+        // Close track menu on outside click
+        document.addEventListener("click", (e) => {
+            const pop = document.getElementById("track-menu-popover");
+            const btn = document.getElementById("track-menu-btn");
+            if (pop && btn && !pop.contains(e.target) && !btn.contains(e.target)) {
+                pop.classList.add("hidden");
+            }
+        });
+
+        window.onload = function () {
+            renderActiveTrack();
+        };
+    </script>
+</body>
+
+</html>

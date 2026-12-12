@@ -22,11 +22,32 @@ interface DockMetrics {
   toX: number
   toY: number
   toScale: number
-  miniFromX: number
-  miniFromY: number
-  miniToX: number
-  miniToY: number
-  miniToScale: number
+}
+
+const PLATTER_DIA_RATIO = 204 / 260
+const PLATTER_CENTER_X_RATIO = 128 / 260
+const PLATTER_RIGHT_OVERHANG_RATIO = 116 / 260
+const PLATTER_RADIUS_RATIO = 102 / 260
+const HERO_HOVER_GAP_PX = 26
+
+function applyHeroHoverLayout(
+  miniHoverEl: HTMLDivElement,
+  platterCenterX: number,
+  platterBottomY: number,
+  vw: number,
+  vh: number,
+  railLeft: number | null,
+  isMobile: boolean
+) {
+  const hoverW = Math.min(350, vw - 32)
+  const hoverH = Math.round(miniHoverEl.offsetHeight || 132)
+  const maxRightEdge = railLeft !== null && !isMobile ? railLeft - 24 : vw - 16
+  const leftPos = Math.max(16, Math.min(maxRightEdge - hoverW, platterCenterX - hoverW / 2))
+  const topPos = Math.max(16, Math.min(vh - hoverH - 18, platterBottomY + HERO_HOVER_GAP_PX))
+
+  miniHoverEl.style.setProperty('--mini-hero-left', `${Math.round(leftPos)}px`)
+  miniHoverEl.style.setProperty('--mini-hero-top', `${Math.round(topPos)}px`)
+  miniHoverEl.style.setProperty('--mini-hero-w', `${Math.round(hoverW)}px`)
 }
 
 const RAIL_SECTIONS = [
@@ -39,9 +60,7 @@ const RAIL_SECTIONS = [
 export default function App() {
   const heroPageRef = useRef<HTMLElement | null>(null)
   const heroSlotRef = useRef<HTMLDivElement | null>(null)
-  const miniSlotRef = useRef<HTMLDivElement | null>(null)
   const dockStageRef = useRef<HTMLDivElement | null>(null)
-  const miniStageRef = useRef<HTMLDivElement | null>(null)
   const miniHoverRef = useRef<HTMLDivElement | null>(null)
   const railIndicatorRef = useRef<HTMLElement | null>(null)
 
@@ -60,11 +79,6 @@ export default function App() {
     toX: 0,
     toY: 0,
     toScale: 1,
-    miniFromX: 0,
-    miniFromY: 0,
-    miniToX: 0,
-    miniToY: 0,
-    miniToScale: 0.18,
   })
   const refreshRafRef = useRef(0)
 
@@ -82,13 +96,47 @@ export default function App() {
     setTrackIndex((prev) => (prev + 1) % PORTFOLIO_TRACKS.length)
   }
 
-  useMiniAudio(activeTrack, soundEnabled, handleNextTrack)
+  const handleSelectTrack = (index: number) => {
+    if (index < 0 || index >= PORTFOLIO_TRACKS.length) return
+    setTrackIndex(index)
+    setSoundEnabled(true)
+  }
+
+  const { currentTime, duration, seekToRatio } = useMiniAudio(
+    activeTrack,
+    soundEnabled,
+    handleNextTrack
+  )
+
+  const updateHeroHoverPosition = () => {
+    const dockStage = dockStageRef.current
+    const miniHoverEl = miniHoverRef.current
+    if (!dockStage || !miniHoverEl || isDockedRef.current) return
+
+    const rect = dockStage.getBoundingClientRect()
+    const vw = document.documentElement.clientWidth || window.innerWidth
+    const vh = document.documentElement.clientHeight || window.innerHeight
+    const rail = document.querySelector('.social-rail')
+    const railLeft = rail ? rail.getBoundingClientRect().left : null
+
+    applyHeroHoverLayout(
+      miniHoverEl,
+      rect.left + rect.width * PLATTER_CENTER_X_RATIO,
+      rect.top + rect.height * (0.5 + PLATTER_RADIUS_RATIO),
+      vw,
+      vh,
+      railLeft,
+      vw <= 768
+    )
+  }
 
   const openDockHover = () => {
-    if (!isDockedRef.current) return
     if (hoverCloseTimerRef.current) {
       clearTimeout(hoverCloseTimerRef.current)
       hoverCloseTimerRef.current = undefined
+    }
+    if (!isDockedRef.current) {
+      updateHeroHoverPosition()
     }
     setIsDockHovered(true)
   }
@@ -117,9 +165,7 @@ export default function App() {
   useLayoutEffect(() => {
     const heroPage = heroPageRef.current
     const heroSlot = heroSlotRef.current
-    const miniSlot = miniSlotRef.current
     const dockStage = dockStageRef.current
-    const miniStage = miniStageRef.current
     if (!heroPage || !heroSlot || !dockStage) return
 
     const computeDockMetrics = (): DockMetrics => {
@@ -152,16 +198,14 @@ export default function App() {
         railBottom = railRect.bottom
       }
 
-      // Inside VinylPlayer (viewBox 480x480), platter diameter is 360px (75% of box),
-      // with disk center at x=210/480 (0.4375) and tonearm extending +0.46875*box to the right.
       const targetDiskDia = isMobile
         ? 48
         : Math.min(62, Math.max(52, vw * 0.04))
-      const targetBoxSize = targetDiskDia / 0.75
+      const targetBoxSize = targetDiskDia / PLATTER_DIA_RATIO
       const toScale = targetBoxSize / slotW
 
       // Ensure 100% of minimized turntable stays completely visible inside viewport
-      const rightOverhang = targetBoxSize * 0.46875
+      const rightOverhang = targetBoxSize * PLATTER_RIGHT_OVERHANG_RATIO
       const safeEdgePad = isMobile ? 14 : 18
       const maxAllowedCenterX = vw - safeEdgePad - rightOverhang
       const dockDiskCenterX = Math.min(railCenterX, maxAllowedCenterX)
@@ -177,7 +221,7 @@ export default function App() {
       )
 
       // Offset SVG box center so the spinning disk center aligns with dockDiskCenterX
-      const dockBoxCenterX = dockDiskCenterX + targetBoxSize * 0.0625
+      const dockBoxCenterX = dockDiskCenterX + targetBoxSize * (0.5 - PLATTER_CENTER_X_RATIO)
       const dockBoxCenterY = dockDiskCenterY
 
       const toX = dockBoxCenterX - slotW / 2
@@ -194,90 +238,34 @@ export default function App() {
         indicatorEl.dataset.hidden = railGap < 165 ? 'true' : 'false'
       }
 
-      // Position Hero MiniMusicPlayer at bottom-right directly centered beneath the vinyl platter spindle
-      let miniFromX = fromX
-      let miniFromY = fromY + slotH + 16
-      let miniToX = dockDiskCenterX - 160
-      let miniToY = dockDiskCenterY - 50
-      let miniToScale = 0.16
-
-      if (miniSlot && miniStage) {
-        const isDesktop = vw > 960
-        let miniW = 320
-        let miniH = 117
-
-        if (isDesktop) {
-          const heroRect = heroPage.getBoundingClientRect()
-          const heroLeft = heroRect.left + window.scrollX
-          const heroTop = heroRect.top + window.scrollY
-          const heroBottom = heroRect.bottom + window.scrollY
-
-          // Platter diameter is 75% of VinylPlayer box (cx=210/480 = 0.4375)
-          const platterDia = slotW * 0.75
-          const platterCenterX = slotRect.left + window.scrollX + slotW * 0.4375
-          const platterBottomY = heroCenterY + slotH * 0.375
-
-          miniW = Math.round(Math.min(360, Math.max(296, platterDia)))
-          miniH = 117
-
-          const railLeftEdge = rail ? rail.getBoundingClientRect().left : vw - 88
-          const maxRightEdge = railLeftEdge - 24
-          miniFromX = Math.min(platterCenterX - miniW / 2, maxRightEdge - miniW)
-
-          const bottomMargin = Math.min(44, Math.max(22, vh * 0.036))
-          miniFromY = Math.max(platterBottomY + 24, heroBottom - bottomMargin - miniH)
-
-          miniSlot.style.position = 'absolute'
-          miniSlot.style.width = `${miniW}px`
-          miniSlot.style.height = `${miniH}px`
-          miniSlot.style.left = `${miniFromX - heroLeft}px`
-          miniSlot.style.top = `${miniFromY - heroTop}px`
-        } else {
-          miniSlot.style.position = ''
-          miniSlot.style.width = ''
-          miniSlot.style.height = ''
-          miniSlot.style.left = ''
-          miniSlot.style.top = ''
-
-          const miniRect = miniSlot.getBoundingClientRect()
-          miniW = Math.max(1, miniRect.width)
-          miniH = Math.max(1, miniRect.height)
-          miniFromX = miniRect.left + window.scrollX
-          miniFromY = miniRect.top + window.scrollY
-        }
-
-        miniStage.style.width = `${miniW}px`
-        miniStage.style.height = `${miniH}px`
-
-        miniToScale = Math.min(0.24, Math.max(0.14, targetDiskDia / miniW))
-        miniToX = dockDiskCenterX - miniW / 2
-        miniToY = dockDiskCenterY - miniH / 2
-      }
-
-      // Position hover-revealed docked player cleanly beside minimized VinylPlayer
+      // Position hover-revealed player for both Hero (below platter) and Docked (left of vinyl)
       const miniHoverEl = miniHoverRef.current
       if (miniHoverEl) {
-        const dockGap = isMobile ? 10 : 16
+        const dockGap = isMobile ? 12 : 18
+        const hoverH = Math.round(miniHoverEl.offsetHeight || 132)
+
         const panelRight = vw - (dockDiskCenterX - diskRadius - dockGap)
-        const panelBottom = Math.max(isMobile ? 14 : 20, vh - (dockDiskCenterY + 50))
-        const maxPanelW = Math.max(210, dockDiskCenterX - diskRadius - dockGap - 16)
+        const panelBottom = Math.max(
+          isMobile ? 16 : 24,
+          vh - (dockDiskCenterY + Math.round(hoverH * 0.35))
+        )
+        const maxPanelW = Math.max(220, dockDiskCenterX - diskRadius - dockGap - 16)
         miniHoverEl.style.setProperty('--mini-hover-right', `${panelRight}px`)
         miniHoverEl.style.setProperty('--mini-hover-bottom', `${panelBottom}px`)
         miniHoverEl.style.setProperty('--mini-hover-max-w', `${maxPanelW}px`)
+
+        applyHeroHoverLayout(
+          miniHoverEl,
+          slotRect.left + window.scrollX + slotW * PLATTER_CENTER_X_RATIO,
+          heroCenterY + slotH * PLATTER_RADIUS_RATIO,
+          vw,
+          vh,
+          rail ? rail.getBoundingClientRect().left : null,
+          isMobile
+        )
       }
 
-      return {
-        fromX,
-        fromY,
-        toX,
-        toY,
-        toScale,
-        miniFromX,
-        miniFromY,
-        miniToX,
-        miniToY,
-        miniToScale,
-      }
+      return { fromX, fromY, toX, toY, toScale }
     }
 
     metricsRef.current = computeDockMetrics()
@@ -296,8 +284,7 @@ export default function App() {
           onUpdate: (self) => {
             const dockedNow = self.progress > 0.85
             dockStage.classList.toggle('is-docked', dockedNow)
-            miniStage?.classList.toggle('is-docked', dockedNow)
-            if (!dockedNow && isDockedRef.current) {
+            if (dockedNow !== isDockedRef.current) {
               if (hoverCloseTimerRef.current) {
                 clearTimeout(hoverCloseTimerRef.current)
                 hoverCloseTimerRef.current = undefined
@@ -328,39 +315,6 @@ export default function App() {
         },
         0
       )
-
-      if (miniStage) {
-        dockTl.fromTo(
-          miniStage,
-          {
-            x: () => metricsRef.current.miniFromX,
-            y: () => metricsRef.current.miniFromY,
-            scale: 1,
-            transformOrigin: 'center center',
-          },
-          {
-            x: () => metricsRef.current.miniToX,
-            y: () => metricsRef.current.miniToY,
-            scale: () => metricsRef.current.miniToScale,
-            duration: 1,
-            ease: 'power2.inOut',
-            immediateRender: true,
-          },
-          0
-        )
-
-        dockTl.fromTo(
-          miniStage,
-          { opacity: 1 },
-          {
-            opacity: 0,
-            duration: 0.28,
-            ease: 'power2.in',
-            immediateRender: true,
-          },
-          0.72
-        )
-      }
     })
 
     const scheduleRefresh = () => {
@@ -485,38 +439,36 @@ export default function App() {
         onFocus={openDockHover}
         onBlur={handleDockHoverBlur}
       >
-        <VinylPlayer isPlaying={soundEnabled} onTogglePlay={handleTogglePlay} />
-      </div>
-
-      {/* Scroll-linked MiniMusicPlayer collapsing from Hero slot into docked vinyl */}
-      <div className="mini-dock-stage" ref={miniStageRef} aria-hidden={isDocked}>
-        <MiniMusicPlayer
-          track={activeTrack}
+        <VinylPlayer
           isPlaying={soundEnabled}
           onTogglePlay={handleTogglePlay}
-          onPrev={handlePrevTrack}
-          onNext={handleNextTrack}
-          variant="hero"
+          artworkSrc={activeTrack.artworkSrc}
+          trackTitle={activeTrack.title}
         />
       </div>
 
-      {/* Hover-revealed interactive player alongside the docked vinyl */}
+      {/* Hover-revealed interactive player whenever VinylPlayer or player is hovered */}
       <div
         ref={miniHoverRef}
-        className={`mini-hover-panel ${isDocked ? 'is-docked' : ''} ${isDocked && isDockHovered ? 'is-revealed' : ''}`}
+        className={`mini-hover-panel ${isDocked ? 'is-docked' : 'is-hero'} ${isDockHovered ? 'is-revealed' : ''}`}
         onMouseEnter={openDockHover}
         onMouseLeave={scheduleCloseDockHover}
         onFocus={openDockHover}
         onBlur={handleDockHoverBlur}
-        aria-hidden={!(isDocked && isDockHovered)}
+        aria-hidden={!isDockHovered}
       >
         <div className="mini-hover-bridge" aria-hidden="true" />
         <MiniMusicPlayer
           track={activeTrack}
+          tracks={PORTFOLIO_TRACKS}
           isPlaying={soundEnabled}
+          currentTime={currentTime}
+          duration={duration}
           onTogglePlay={handleTogglePlay}
           onPrev={handlePrevTrack}
           onNext={handleNextTrack}
+          onSeek={seekToRatio}
+          onSelectTrack={handleSelectTrack}
           variant="popover"
         />
       </div>
@@ -528,8 +480,6 @@ export default function App() {
             <div className="hero-section">
               {/* Left Column: Brand & Editorial Statement */}
               <div className="hero-content">
-                <span className="hero-eyebrow">Design & Engineering</span>
-
                 <div className="hero-logo-container">
                   <h1 className="sr-only">Metastab</h1>
                   <img
@@ -558,12 +508,6 @@ export default function App() {
                 />
               </div>
             </div>
-
-            <div
-              className="hero-mini-player-slot"
-              ref={miniSlotRef}
-              aria-hidden="true"
-            />
           </div>
 
           {/* Centered Scroll Indicator anchored to bottom of Page 1 */}
