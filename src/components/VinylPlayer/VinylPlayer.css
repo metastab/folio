@@ -50,25 +50,27 @@
   will-change: transform;
 }
 
-/* Paused state when toggled by user */
-.vinyl-disk.is-paused {
-  animation-play-state: paused;
-}
-
-/* Interactive subtle arm feedback */
+/* Tonearm handle glides off & hides on pause while platter stays spinning */
 .tonearm-assembly {
   transform-origin: 390px 115px;
-  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform;
+  opacity: 1;
+  transform: rotate(0deg);
+  transition:
+    transform 0.65s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform, opacity;
 }
 
 .vinyl-player-root.is-paused .tonearm-assembly {
-  transform: rotate(-18deg);
+  transform: rotate(-28deg);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.vinyl-player-root:hover .vinyl-disk {
-  /* Maintain smooth linear spin */
-  animation-play-state: running;
+@media (prefers-reduced-motion: reduce) {
+  .tonearm-assembly {
+    transition: opacity 0.2s ease;
+  }
 }
 
 /* Responsive constraints */

@@ -53,8 +53,8 @@
 }
 
 :root:not([data-theme='dark']) .collage-frame {
-  box-shadow: 0 22px 46px -18px rgba(18, 18, 20, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 20px 42px -18px rgba(20, 22, 38, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -65,7 +65,7 @@
 }
 
 .collage-frame:hover {
-  border-color: var(--text-muted);
+  border-color: var(--border-accent);
 }
 
 /* 12 Asymmetrical Overlapping Frame Slots packed tightly with clear labels */
@@ -176,14 +176,14 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: grayscale(100%) contrast(1.06);
+  filter: saturate(0.88) contrast(1.04);
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
     filter 0.5s ease;
 }
 
 .collage-frame:hover .collage-media {
   transform: scale(1.03);
-  filter: grayscale(60%) contrast(1.04);
+  filter: saturate(1) contrast(1.04);
 }
 
 /* Curated monochrome architectural & generative placeholder motifs */
@@ -206,7 +206,7 @@
   width: 100%;
   height: 100%;
   display: block;
-  color: var(--text-primary);
+  color: var(--accent-periwinkle);
 }
 
 @keyframes video-scan-sweep {
@@ -295,8 +295,8 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background-color: var(--text-primary);
-  opacity: 0.75;
+  background-color: var(--accent-secondary);
+  opacity: 0.85;
   animation: dot-blink 2s ease-in-out infinite;
 }
 
@@ -342,8 +342,8 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--text-muted);
-  opacity: 0.8;
+  color: var(--accent-eyebrow);
+  opacity: 0.9;
 }
 
 .about-kinetic-headline {
@@ -387,7 +387,7 @@
   top: 0;
   left: 0;
   white-space: nowrap;
-  color: var(--text-primary);
+  color: var(--accent-secondary);
   will-change: transform, opacity;
 }
 
@@ -415,6 +415,7 @@
 
 .intro-word-accent {
   font-weight: 600;
+  color: var(--accent-primary);
 }
 
 /* ==========================================

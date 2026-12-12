@@ -17,22 +17,31 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'contact', label: 'Contact', href: '#contact', index: '05' },
 ]
 
+const THEME_STORAGE_KEY = 'folio-theme'
+
 export default function Navbar() {
   const [activeId, setActiveId] = useState('home')
   const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return (
-        document.documentElement.getAttribute('data-theme') === 'dark' ||
-        window.matchMedia('(prefers-color-scheme: dark)').matches
-      )
+    if (typeof window === 'undefined') return true
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
+      if (saved === 'dark') return true
+      if (saved === 'light') return false
+    } catch {
+      // Ignore storage access errors in restricted browser modes
     }
-    return true
+    const attr = document.documentElement.getAttribute('data-theme')
+    if (attr === 'dark') return true
+    if (attr === 'light') return false
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
   })
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // Sync theme changes with DOM attribute
+  // Sync theme changes with DOM attribute and native UI color-scheme
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
+    const theme = isDark ? 'dark' : 'light'
+    document.documentElement.setAttribute('data-theme', theme)
+    document.documentElement.style.colorScheme = theme
   }, [isDark])
 
   // Close menu on Escape
@@ -52,7 +61,13 @@ export default function Navbar() {
   }, [menuOpen])
 
   const toggleTheme = () => {
-    setIsDark((prev) => !prev)
+    const nextDark = !isDark
+    setIsDark(nextDark)
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light')
+    } catch {
+      // Ignore storage access errors in restricted browser modes
+    }
   }
 
   const toggleMenu = () => {

@@ -29,7 +29,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(6rem, 10vw, 10rem) clamp(2rem, 5vw, 5rem);
+  padding: clamp(4.5rem, 6.5vh, 6.5rem) clamp(2rem, 5vw, 5rem) clamp(7.5rem, 13vh, 9.5rem);
   max-width: 1520px;
   margin: 0 auto;
   width: 100%;
@@ -60,8 +60,8 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--text-muted);
-  opacity: 0.8;
+  color: var(--accent-eyebrow);
+  opacity: 0.9;
 }
 
 /* Metastab hero signature logo replacing the headline text */
@@ -108,9 +108,16 @@
 
 .hero-player-slot {
   width: 100%;
-  max-width: 480px;
+  max-width: min(460px, 47vh);
   aspect-ratio: 1 / 1;
   pointer-events: none;
+}
+
+.hero-mini-player-slot {
+  width: min(100%, 340px);
+  height: 117px;
+  pointer-events: none;
+  align-self: center;
 }
 
 /* Persistent fixed dock layer for GPU-scrubbed VinylPlayer glide */
@@ -129,6 +136,148 @@
   width: 100%;
   height: 100%;
   pointer-events: auto;
+}
+
+/* Scroll-scrubbed MiniMusicPlayer shrinking seamlessly into docked vinyl */
+.mini-dock-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 998;
+  pointer-events: auto;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.mini-dock-stage.is-docked {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Hover-revealed interactive player alongside docked VinylPlayer */
+.mini-hover-panel {
+  position: fixed;
+  right: var(--mini-hover-right, 112px);
+  bottom: var(--mini-hover-bottom, 18px);
+  width: min(308px, var(--mini-hover-max-w, 308px));
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(14px) scale(0.95);
+  transform-origin: right center;
+  transition:
+    opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.24s;
+}
+
+.mini-hover-panel.is-docked.is-revealed {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0) scale(1);
+  transition:
+    opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+
+/* Invisible hover bridge spanning gap between docked vinyl and mini player */
+.mini-hover-bridge {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: 100%;
+  width: 20px;
+  pointer-events: none;
+}
+
+.mini-hover-panel.is-docked.is-revealed .mini-hover-bridge {
+  pointer-events: auto;
+}
+
+/* ==========================================
+   RIGHT-RAIL ACTIVE SECTION INDICATOR
+   ========================================== */
+.rail-section-indicator {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 997;
+  user-select: none;
+  transition: opacity 0.28s ease;
+}
+
+.rail-section-indicator[data-hidden='true'] {
+  opacity: 0;
+}
+
+/* Positioned at the exact midpoint between .social-rail and minimized VinylPlayer */
+.rail-section-rotator {
+  position: fixed;
+  left: var(--rail-indicator-x, calc(100vw - clamp(2rem, 5vw, 5rem) - 12.5px));
+  top: var(--rail-indicator-y, 50vh);
+  transform: translate(-50%, -50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rail-section-label {
+  display: inline-block;
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(0.76rem, min(1.05vw, 2.1vh), 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.62;
+  white-space: nowrap;
+  animation: rail-label-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-theme='dark'] .rail-section-label {
+  opacity: 0.56;
+}
+
+@keyframes rail-label-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 0.62;
+    transform: translateY(0);
+  }
+}
+
+[data-theme='dark'] .rail-section-label {
+  animation-name: rail-label-enter-dark;
+}
+
+@keyframes rail-label-enter-dark {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 0.56;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-section-indicator {
+    transition: none;
+  }
+
+  .rail-section-label,
+  [data-theme='dark'] .rail-section-label {
+    animation: none;
+  }
 }
 
 /* Accessible screen-reader only utility */
@@ -166,10 +315,10 @@
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    var(--text-muted) 65%,
-    var(--text-primary) 100%
+    var(--accent-secondary) 65%,
+    var(--accent-primary) 100%
   );
-  opacity: 0.65;
+  opacity: 0.72;
 }
 
 .scroll-indicator-text {
@@ -197,7 +346,7 @@
 /* Responsive adjustments */
 @media (max-width: 992px) {
   .hero-player-slot {
-    max-width: 400px;
+    max-width: 380px;
   }
 }
 
@@ -205,7 +354,7 @@
   .hero-section {
     flex-direction: column;
     align-items: flex-start;
-    gap: 3.5rem;
+    gap: 3rem;
   }
 
   .hero-content {
@@ -220,7 +369,12 @@
   }
 
   .hero-player-slot {
-    max-width: 360px;
+    max-width: 340px;
+  }
+
+  .hero-mini-player-slot {
+    width: min(100%, 320px);
+    margin-top: 1.75rem;
   }
 }
 
@@ -230,7 +384,7 @@
   }
 
   .hero-section {
-    gap: 2.5rem;
+    gap: 2.25rem;
   }
 
   .hero-content {
@@ -246,10 +400,22 @@
 
   .hero-player-wrap,
   .hero-player-slot {
-    max-width: 290px;
+    max-width: 280px;
+  }
+
+  .hero-mini-player-slot {
+    width: min(100%, 290px);
+    margin-top: 1.35rem;
   }
 
   .scroll-indicator {
     bottom: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-hover-panel,
+  .mini-hover-panel.is-docked.is-revealed {
+    transition: none;
   }
 }

@@ -8,11 +8,16 @@ export interface WorkImagePlaceholder {
   slot: WorkImageSlot
   /**
    * Drop real media files into `public/media/` and set the path below
-   * (e.g. '/media/flagship-01.jpg').
+   * (e.g. '/media/fablekins-01.jpg').
    * Leave empty (`''`) to display a minimal image placeholder.
    */
   src: string
   alt: string
+}
+
+export interface WorkProjectLink {
+  label: string
+  url: string
 }
 
 export interface FlagshipProjectData {
@@ -21,6 +26,7 @@ export interface FlagshipProjectData {
   title: string
   hook: string
   description: string
+  links: WorkProjectLink[]
   /** Exactly 3 showcase images: [01 wide hero, 02 tall portrait under text, 03 compact detail] */
   images: [WorkImagePlaceholder, WorkImagePlaceholder, WorkImagePlaceholder]
 }
@@ -29,62 +35,71 @@ export const FLAGSHIP_PROJECTS: FlagshipProjectData[] = [
   {
     id: 'flagship-01',
     textAlign: 'left',
-    title: 'Phase Drift',
-    hook: 'Deterministic orbital mechanics built to feel tactile under every frame.',
+    title: 'Fablekins',
+    hook: 'A 2D spritesheet locomotion engine built from scratch in vanilla JavaScript — zero AI used.',
     description:
-      'Engineered around a fixed-timestep Verlet solver, spatial quadtree partitioning, and zero-allocation entity pools. Every trajectory, gravitational pull, and audio modulation curve stays lockstepped at 120Hz without dropping a beat.',
+      'Hand-crafted without AI assistance to deeply understand canvas rendering, fixed game loops, spritesheet locomotion, and clean system architecture from the ground up.',
+    links: [
+      { label: 'Live Demo', url: 'https://fablekins.vercel.app/' },
+      { label: 'Itch.io', url: 'https://metastab.itch.io/fablekins' },
+      { label: 'GitHub', url: 'https://github.com/metastab/Fablekins' },
+    ],
     images: [
       {
-        id: 'flagship-01-img-01',
+        id: 'fablekins-img-01',
         index: '01',
         slot: 'hero',
-        src: '', // Replace with e.g. '/media/flagship-01-01.jpg'
-        alt: 'Phase Drift primary gameplay viewport',
+        src: '', // Replace with e.g. '/media/fablekins-01.jpg'
+        alt: 'Fablekins primary gameplay viewport',
       },
       {
-        id: 'flagship-01-img-02',
+        id: 'fablekins-img-02',
         index: '02',
         slot: 'portrait',
-        src: '', // Replace with e.g. '/media/flagship-01-02.jpg'
-        alt: 'Phase Drift vertical simulation study',
+        src: '', // Replace with e.g. '/media/fablekins-02.jpg'
+        alt: 'Fablekins 2D spritesheet locomotion study',
       },
       {
-        id: 'flagship-01-img-03',
+        id: 'fablekins-img-03',
         index: '03',
         slot: 'detail',
-        src: '', // Replace with e.g. '/media/flagship-01-03.jpg'
-        alt: 'Phase Drift secondary system frame',
+        src: '', // Replace with e.g. '/media/fablekins-03.jpg'
+        alt: 'Fablekins rendering loop and animation detail',
       },
     ],
   },
   {
     id: 'flagship-02',
     textAlign: 'right',
-    title: 'Lattice Core',
-    hook: 'Modular node-graph orchestration that makes complex pipelines inspectable.',
+    title: 'The Joker AI',
+    hook: 'Ready for a custom joke, made out of your keywords.',
     description:
-      'A high-craft visual runtime and incremental dependency compiler for authoring, profiling, and hot-swapping reactive graphs. Topological dirty-tracking ensures unchanged branches skip evaluation while heavy tasks stream across worker pools.',
+      'An interactive AI-driven joke generator built to take your chosen keywords and spin up tailored, punchy humor on demand.',
+    links: [
+      { label: 'Live Demo', url: 'https://the-joker-ai.vercel.app/' },
+      { label: 'GitHub', url: 'https://github.com/metastab/theJokerAI' },
+    ],
     images: [
       {
-        id: 'flagship-02-img-01',
+        id: 'joker-ai-img-01',
         index: '01',
         slot: 'hero',
-        src: '', // Replace with e.g. '/media/flagship-02-01.jpg'
-        alt: 'Lattice Core node-graph topology overview',
+        src: '', // Replace with e.g. '/media/joker-ai-01.jpg'
+        alt: 'The Joker AI main interface preview',
       },
       {
-        id: 'flagship-02-img-02',
+        id: 'joker-ai-img-02',
         index: '02',
         slot: 'portrait',
-        src: '', // Replace with e.g. '/media/flagship-02-02.jpg'
-        alt: 'Lattice Core inspector panel vertical capture',
+        src: '', // Replace with e.g. '/media/joker-ai-02.jpg'
+        alt: 'The Joker AI keyword prompt view',
       },
       {
-        id: 'flagship-02-img-03',
+        id: 'joker-ai-img-03',
         index: '03',
         slot: 'detail',
-        src: '', // Replace with e.g. '/media/flagship-02-03.jpg'
-        alt: 'Lattice Core compiler profiling detail',
+        src: '', // Replace with e.g. '/media/joker-ai-03.jpg'
+        alt: 'The Joker AI generated joke output view',
       },
     ],
   },

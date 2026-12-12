@@ -132,6 +132,23 @@ export default function WorkSection() {
                   </h2>
                   <p className="work-hook">{project.hook}</p>
                   <p className="work-description">{project.description}</p>
+
+                  {project.links.length > 0 && (
+                    <div className="work-links">
+                      {project.links.map((link) => (
+                        <a
+                          key={link.url}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="work-link"
+                        >
+                          <span>{link.label}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="work-portrait-wrap">
@@ -192,7 +209,7 @@ export default function WorkSection() {
             />
           ) : (
             <div
-              className="work-fullscreen-placeholder"
+              className={`work-fullscreen-placeholder work-fullscreen-placeholder--${activeImage.slot}`}
               onClick={(e) => e.stopPropagation()}
             >
               <ImagePlaceholderSurface item={activeImage} />

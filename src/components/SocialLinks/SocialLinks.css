@@ -39,7 +39,7 @@
 }
 
 .social-link:hover {
-  color: var(--nav-fg);
+  color: var(--accent-primary);
   opacity: 1;
   transform: translateY(-2px);
 }

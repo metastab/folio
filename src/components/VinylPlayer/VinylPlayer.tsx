@@ -3,13 +3,24 @@ import './VinylPlayer.css'
 
 interface VinylPlayerProps {
   className?: string
+  isPlaying?: boolean
+  onTogglePlay?: () => void
 }
 
-export default function VinylPlayer({ className = '' }: VinylPlayerProps) {
-  const [isPlaying, setIsPlaying] = useState(true)
+export default function VinylPlayer({
+  className = '',
+  isPlaying: controlledIsPlaying,
+  onTogglePlay,
+}: VinylPlayerProps) {
+  const [internalPlaying, setInternalPlaying] = useState(false)
+  const isPlaying = controlledIsPlaying ?? internalPlaying
 
   const togglePlay = () => {
-    setIsPlaying((prev) => !prev)
+    if (onTogglePlay) {
+      onTogglePlay()
+      return
+    }
+    setInternalPlaying((prev) => !prev)
   }
 
   return (
@@ -18,8 +29,8 @@ export default function VinylPlayer({ className = '' }: VinylPlayerProps) {
       onClick={togglePlay}
       role="button"
       tabIndex={0}
-      aria-label={isPlaying ? 'Pause vinyl turntable' : 'Play vinyl turntable'}
-      title={isPlaying ? 'Click to pause' : 'Click to spin'}
+      aria-label={isPlaying ? 'Pause music' : 'Play music'}
+      title={isPlaying ? 'Click to pause' : 'Click to play'}
       onKeyDown={(e) => {
         if (e.key === ' ' || e.key === 'Enter') {
           e.preventDefault()
@@ -81,10 +92,10 @@ export default function VinylPlayer({ className = '' }: VinylPlayerProps) {
 
           {/* Center label disc background */}
           <radialGradient id="label-bg" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#2a2c35" />
-            <stop offset="60%" stopColor="#17181e" />
-            <stop offset="92%" stopColor="#0f1014" />
-            <stop offset="100%" stopColor="#07080a" />
+            <stop offset="0%" stopColor="#262a48" />
+            <stop offset="60%" stopColor="#17192e" />
+            <stop offset="92%" stopColor="#0f1120" />
+            <stop offset="100%" stopColor="#080912" />
           </radialGradient>
 
           {/* Vinyl base tone: deep luster graphite */}
@@ -136,7 +147,7 @@ export default function VinylPlayer({ className = '' }: VinylPlayerProps) {
         {/* ==========================================
             2. CONTINUOUSLY SPINNING VINYL RECORD
             ========================================== */}
-        <g className={`vinyl-disk ${!isPlaying ? 'is-paused' : ''}`}>
+        <g className="vinyl-disk">
           {/* Vinyl base disc */}
           <circle cx="210" cy="240" r="176" fill="url(#vinyl-base-grad)" />
 
@@ -250,7 +261,7 @@ export default function VinylPlayer({ className = '' }: VinylPlayerProps) {
             <circle cx="210" cy="240" r="34" stroke="rgba(255, 255, 255, 0.06)" strokeWidth="0.5" />
 
             {/* Inner label accent ring */}
-            <circle cx="210" cy="240" r="26" fill="#0d0e11" stroke="#25262e" strokeWidth="0.8" />
+            <circle cx="210" cy="240" r="26" fill="#0f1020" stroke="rgba(244, 226, 156, 0.36)" strokeWidth="0.9" />
 
             {/* Spindle hole rim & 3D chrome pin */}
             <circle cx="210" cy="240" r="14" fill="#050506" stroke="#4a4b55" strokeWidth="1.5" />

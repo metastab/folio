@@ -1,6 +1,7 @@
 /* ==========================================================================
    Throbber Preloader Screen
    Minimal, architectural preloader with traveling outline stroke animation
+   & minimal sound preference prompt
    ========================================================================== */
 
 .throbber-overlay {
@@ -35,7 +36,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
+  gap: 1.35rem;
 }
 
 .throbber-icon-wrap {
@@ -68,18 +69,28 @@
 /* Traveling outline highlight (laser beam tracer following the icon contour) */
 .throbber-tracer {
   fill: none;
-  stroke: var(--text-primary);
+  stroke: var(--accent-primary);
   stroke-width: 2.8;
   stroke-linejoin: round;
   stroke-linecap: round;
   /* Segment length of 26% of path perimeter, followed by 74% gap */
   stroke-dasharray: 26 74;
   animation: throbber-trace 1.8s linear infinite;
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.45));
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.25));
+}
+
+[data-theme='dark'] .throbber-tracer {
+  filter: drop-shadow(0 0 6px rgba(244, 226, 156, 0.52));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .throbber-tracer {
+    filter: drop-shadow(0 0 6px rgba(244, 226, 156, 0.52));
+  }
 }
 
 [data-theme='light'] .throbber-tracer {
-  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 0 4px rgba(158, 97, 8, 0.32));
 }
 
 /* Seamless infinite outline tracing */
@@ -92,24 +103,229 @@
   }
 }
 
-/* Subtle editorial label */
-.throbber-label {
-  font-family: 'Space Grotesk', monospace;
-  font-size: clamp(0.65rem, 0.8vw, 0.72rem);
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  opacity: 0.65;
-  transition: opacity 0.3s ease;
-  animation: throbber-label-pulse 2.4s ease-in-out infinite;
+/* ==========================================
+   Minimal Sound Toggle & Enter Action
+   ========================================== */
+.throbber-sound-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
 }
 
-@keyframes throbber-label-pulse {
-  0%, 100% {
-    opacity: 0.45;
+.throbber-sound-toggle {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem 0.45rem 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.throbber-sound-toggle:hover {
+  border-color: var(--border-accent);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.throbber-sound-toggle:focus-visible,
+.throbber-enter-btn:focus-visible {
+  outline: 1.5px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+.throbber-sound-toggle.is-on {
+  border-color: var(--border-accent);
+  color: var(--text-primary);
+}
+
+/* Minimal Sound SVG */
+.throbber-sound-svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.throbber-speaker-cone,
+.throbber-speaker-mute line,
+.throbber-wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke 0.25s ease,
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.throbber-sound-toggle.is-on .throbber-speaker-cone {
+  stroke: var(--accent-primary);
+}
+
+.throbber-speaker-mute {
+  opacity: 0.72;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.throbber-sound-toggle.is-on .throbber-speaker-mute {
+  opacity: 0;
+  transform: scale(0.8);
+  transform-origin: 17.5px 12px;
+}
+
+.throbber-speaker-waves {
+  opacity: 0;
+  transform: translateX(-2px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.throbber-sound-toggle.is-on .throbber-speaker-waves {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.throbber-sound-toggle.is-on .throbber-wave {
+  stroke: var(--accent-primary);
+}
+
+.throbber-sound-toggle.is-on .throbber-wave--inner {
+  animation: throbber-wave-pulse 1.5s ease-in-out infinite;
+}
+
+.throbber-sound-toggle.is-on .throbber-wave--outer {
+  animation: throbber-wave-pulse 1.5s ease-in-out 0.22s infinite;
+}
+
+@keyframes throbber-wave-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
   }
   50% {
-    opacity: 0.85;
+    opacity: 1;
+  }
+}
+
+.throbber-sound-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.throbber-sound-prompt {
+  color: var(--text-muted);
+}
+
+.throbber-sound-options {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+}
+
+.throbber-sound-options > span {
+  opacity: 0.45;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.throbber-sound-options > .throbber-sound-sep {
+  opacity: 0.25;
+}
+
+.throbber-sound-options > span.is-selected {
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+.throbber-sound-toggle.is-on .throbber-sound-options > span.is-selected {
+  color: var(--accent-primary);
+}
+
+/* Enter button with passive hairline countdown bar */
+.throbber-enter-btn {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0.3rem 0.65rem 0.45rem;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-muted);
+  transition: color 0.25s ease;
+}
+
+.throbber-enter-btn:hover {
+  color: var(--text-primary);
+}
+
+.throbber-enter-label {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.throbber-enter-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background-color: var(--border-subtle);
+  overflow: hidden;
+}
+
+.throbber-enter-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--accent-primary);
+  opacity: 0.78;
+  transform-origin: left center;
+  animation-name: throbber-auto-fill;
+  animation-duration: inherit;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes throbber-auto-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .throbber-tracer,
+  .throbber-sound-toggle.is-on .throbber-wave--inner,
+  .throbber-sound-toggle.is-on .throbber-wave--outer,
+  .throbber-enter-progress::after {
+    animation: none;
+  }
+
+  .throbber-enter-progress::after {
+    transform: scaleX(1);
   }
 }
